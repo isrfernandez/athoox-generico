@@ -56,7 +56,7 @@ enum class SettingsSection(val title: String, val hint: String) {
     ALERTS("Avisos en ruta", "Radares, peligros, descanso, turismo, comer y dormir"),
     RADIO("Radio", "Fuente, volumen y atenuación"),
     MAPS("Junto a Google Maps", "Mini cockpit, voz e indicaciones"),
-    SYSTEM("Sistema", "Inicio, botones del iDrive y batería"),
+    SYSTEM("Sistema", "Inicio, botones del mando y batería"),
 }
 
 /**

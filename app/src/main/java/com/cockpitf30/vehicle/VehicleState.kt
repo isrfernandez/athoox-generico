@@ -5,13 +5,13 @@ data class VehicleState(
     val speedKmh: Int? = null,
     val rpm: Int? = null,
     val outsideTempC: Float? = null,
-    /** Marcha: "N", "R", "1".."6" (manual de 6). Si el CAN no la da, ver [GearEstimator]. */
+    /** Marcha: "N", "R", "1"… Solo con una fuente que la dé (OBD-II, más adelante); el GPS no. */
     val gear: String? = null,
     /** Nivel de combustible, 0.0 (vacío) a 1.0 (lleno). */
     val fuelLevel: Float? = null,
     val oilTempC: Int? = null,
     val rangeKm: Int? = null,
-    /** Consumo medio del ordenador de a bordo en l/100 km, si la caja CAN lo manda. */
+    /** Consumo medio del ordenador de a bordo en l/100 km, si la fuente lo da. */
     val avgConsumption: Float? = null,
 )
 

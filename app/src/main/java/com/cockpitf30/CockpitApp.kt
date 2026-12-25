@@ -12,11 +12,11 @@ class CockpitApp : Application() {
         val channel = NotificationChannel(CHANNEL_VEHICLE, getString(R.string.channel_name), NotificationManager.IMPORTANCE_MIN)
             .apply { setShowBadge(false) }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        com.cockpitf30.vehicle.CarSpec.load(this)
         com.cockpitf30.nav.MapTiles.init(this)
         com.cockpitf30.radio.Radio.init(this)
         com.cockpitf30.radio.AssistantDuck.start(this)
         com.cockpitf30.radio.NavDuck.start(this)
-        com.cockpitf30.drive.EngineSound.start(this)
         com.cockpitf30.assistant.VoiceButton.register(this)
         com.cockpitf30.system.Profiles.dropGuest(this)
         // Radares: aviso hablado al acercarse a uno que queda delante. Va aquí (y no en la pantalla)

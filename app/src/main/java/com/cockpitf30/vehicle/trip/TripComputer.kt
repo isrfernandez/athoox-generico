@@ -27,13 +27,12 @@ data class TripsState(
     val history: List<TripRecord> = emptyList(),
 )
 
-/** Resumen que se enseña al parar el motor (o al pedirlo en Datos de viaje). */
+/** Resumen que se enseña al llegar (o al pedirlo en Datos de viaje). */
 data class TripSummaryInfo(val trip: Trip, val score: TripScore?, val week: WeekSummary, val tankLiters: Float, val at: Long)
 
 /**
- * Ordenador de viaje propio. La radio (ZQ9109 + caja Raise que emula un NBT) no expone en
- * Android los datos de viaje del coche, así que se calculan aquí cada segundo con la velocidad
- * que llega del CAN (o el GPS si no llega). El viaje se guarda para sobrevivir a que la radio
+ * Ordenador de viaje propio: se calcula aquí cada segundo con la velocidad del GPS (o la de otra
+ * fuente si la hay). El viaje se guarda para sobrevivir a que la radio
  * se apague con el contacto: al volver a encenderla tras más de [TripMath.PAUSE_MS] parado,
  * el viaje anterior pasa a ser el "último viaje".
  */
@@ -54,12 +53,10 @@ object TripComputer {
     private lateinit var settings: AppSettings
     private var lastGps: GeoPoint? = null
 
-    /** Motor visto en marcha en este viaje y desde cuándo parece parado (para el resumen). */
-    private var engineSeen = false
-    private var engineOffSince = 0L
+    /** Desde cuándo está parado (para el resumen) y metros del viaje cuando se enseñó el último. */
+    private var stoppedSince = 0L
+    private var summarizedM = 0.0
     private var summarizedStart = 0L
-    /** ACC (contacto) de la caja CAN en el tick anterior: true/false, null = no se sabe. */
-    private var lastAcc: Boolean? = null
 
     /** Resumen de un viaje que terminó con la radio apagada: se enseña al arrancar ([showPendingSummary]). */
     private var pendingSummary: Trip? = null
@@ -200,7 +197,7 @@ object TripComputer {
         }
         val vs = VehicleRepository.state.value
         val gps = gpsReading()
-        // Sin velocidad del CAN, la del propio GPS; si tampoco la da, la distancia entre posiciones.
+        // Sin velocidad de la fuente, la del propio GPS; si tampoco la da, la distancia entre posiciones.
         val speed = vs.speedKmh ?: gps.speedKmh
         val input = TripInput(now, speed, if (speed == null) gps.meters else 0.0, vs.fuelLevel, vs.avgConsumption)
         val s = _state.value
@@ -208,7 +205,7 @@ object TripComputer {
         val here = RouteTracker.state.value.let { r -> r.position?.takeIf { r.live || demo } }
         val next = when {
             cur == null && TripMath.isMoving(input) -> {
-                engineSeen = false; engineOffSince = 0L
+                stoppedSince = 0L; summarizedM = 0.0
                 s.copy(current = TripMath.begin(input).copy(startLat = here?.lat, startLon = here?.lon, endLat = here?.lat, endLon = here?.lon))
             }
             cur == null -> s
@@ -221,7 +218,7 @@ object TripComputer {
         // Cuentakilómetros propio: lo recorrido en este segundo.
         val nc = next.current
         if (!demo && nc != null && cur != null && nc.startMillis == cur.startMillis) odoPendingM += (nc.distanceM - cur.distanceM).coerceAtLeast(0.0)
-        checkEngineOff(now, vs.rpm, speed, nc)
+        checkArrival(now, speed, nc)
         if (!demo && (save || next.current == null && cur != null || cur == null && next.current != null)) persist()
     }
 
@@ -247,39 +244,29 @@ object TripComputer {
     }
 
     /**
-     * Motor parado: había rpm en este viaje y ahora llevan [ENGINE_OFF_MS] a cero (o sin llegar)
-     * con el coche quieto. Se enseña el resumen una vez por viaje.
+     * Sin rpm ni contacto, el final del viaje se sabe por llevar [ARRIVED_MS] parado; lo normal es que
+     * la radio se apague antes con el coche, y entonces el resumen sale al volver a arrancar
+     * ([showPendingSummary]). Si después sigue el viaje, vuelve a salir al parar de nuevo.
      */
-    private fun checkEngineOff(now: Long, rpm: Int?, speed: Int?, trip: Trip?) {
+    private fun checkArrival(now: Long, speed: Int?, trip: Trip?) {
         if (summaryAt != 0L && now >= summaryAt) { summaryAt = 0L; showSummary(now) }
-        val acc = accState()
-        val accOff = lastAcc == true && acc == false
-        if (acc != lastAcc && acc != null) logSummary("contacto ${if (acc) "puesto" else "quitado"}")
-        lastAcc = acc ?: lastAcc
-        if (trip == null) return
-        if ((rpm ?: 0) >= 400) {
-            if (!engineSeen) logSummary("motor en marcha ($rpm rpm)")
-            engineSeen = true; engineOffSince = 0L
-            if (!accOff) return
-        }
-        // Con el contacto quitado no se espera: la radio puede apagarse en un par de segundos.
-        if (accOff) return summarize(now, trip, "contacto quitado", wait = false)
-        if (!engineSeen || (speed ?: 0) > 2) { engineOffSince = 0L; return }
-        if (engineOffSince == 0L) engineOffSince = now
-        if (now - engineOffSince < ENGINE_OFF_MS) return
-        engineSeen = false
-        summarize(now, trip, "rpm a cero ${ENGINE_OFF_MS / 1000} s")
+        if (trip == null || (speed ?: 0) > 2) { stoppedSince = 0L; return }
+        if (stoppedSince == 0L) { stoppedSince = now; return }
+        if (now - stoppedSince < ARRIVED_MS) return
+        if (trip.distanceM - summarizedM < SUMMARY_MIN_KM * 1000) return
+        summarizedStart = 0L
+        summarize(now, trip, "parado ${ARRIVED_MS / 60_000} min")
     }
 
     private fun summarize(now: Long, trip: Trip, why: String, wait: Boolean = true) {
         if (summarizedStart == trip.startMillis) return
         summarizedStart = trip.startMillis
-        engineSeen = false
+        summarizedM = trip.distanceM
         when {
-            trip.distanceKm < SUMMARY_MIN_KM -> logSummary("motor parado ($why) pero el trayecto es corto: ${"%.2f".format(trip.distanceKm)} km")
-            !::settings.isInitialized || !settings.tripSummary -> { logSummary("motor parado ($why): resumen desactivado en Ajustes"); com.cockpitf30.assistant.VoiceAssistant.farewellAtStop() }
+            trip.distanceKm < SUMMARY_MIN_KM -> logSummary("llegada ($why) pero el trayecto es corto: ${"%.2f".format(trip.distanceKm)} km")
+            !::settings.isInitialized || !settings.tripSummary -> { logSummary("llegada ($why): resumen desactivado en Ajustes"); com.cockpitf30.assistant.VoiceAssistant.farewellAtStop() }
             else -> {
-                logSummary("motor parado ($why)")
+                logSummary("llegada ($why)")
                 // Con acompañantes, primero la despedida y luego el resumen. Al quitar el contacto no se espera:
                 // la radio puede apagarse enseguida.
                 val bye = com.cockpitf30.assistant.VoiceAssistant.farewellAtStop()
@@ -288,14 +275,8 @@ object TripComputer {
         }
     }
 
-    /** Contacto (ACC) según la caja CAN o el servicio del coche: null si no se sabe. */
-    private fun accState(): Boolean? {
-        val v = com.cockpitf30.vehicle.source.RadioCarData.values.value
-        val raw = v["can.acc"] ?: v["state.main.acc"] ?: return null
-        return when (raw.trim().lowercase()) { "true", "1" -> true; "false", "0" -> false; else -> null }
-    }
-
-    private const val ENGINE_OFF_MS = 3_000L
+    /** Parado esto, se da el viaje por hecho (un semáforo o un atasco corto no llegan). */
+    const val ARRIVED_MS = 4 * 60_000L
     private const val FAREWELL_MS = 7_000L
     /** Cuándo enseñar el resumen que espera a la despedida (0 = ninguno). */
     private var summaryAt = 0L

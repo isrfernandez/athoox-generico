@@ -1,9 +1,6 @@
 # --- Cockpit F30: reglas de R8 para la versión Release ---
 # Se encoge y optimiza el código, pero lo que se usa por reflexión se deja intacto.
 
-# android.car y las clases de la radio se cargan por reflexión desde otros APK.
--keep class android.car.** { *; }
--dontwarn android.car.**
 
 # Lectura del coche y de la radio: reflexión, Binder a mano y Proxy sobre interfaces del fabricante.
 # Se conservan enteras (y con sus nombres) para que el Diagnóstico siga diciendo lo mismo.

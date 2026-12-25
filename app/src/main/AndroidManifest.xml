@@ -42,12 +42,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Solo permite mostrar el diálogo de exclusión; no excluye la app por sí solo. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Diagnóstico: ver las apps del CAN/MCU de la radio y las acciones que declaran. -->
+    <!-- Diagnóstico: ver las apps instaladas. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
-    <!-- Solo tienen efecto si la unidad implementa Android Automotive (CarPropertyManager). -->
-    <uses-permission android:name="android.car.permission.CAR_SPEED" />
-    <uses-permission android:name="android.car.permission.CAR_ENGINE_DETAILED" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
@@ -102,7 +99,6 @@
         android:theme="@style/Theme.CockpitF30"
         tools:targetApi="34">
 
-        <uses-library android:name="android.car" android:required="false" />
 
         <activity
             android:name=".ui.MainActivity"
@@ -128,7 +124,7 @@
             android:name=".assistant.VoiceButtonReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.cockpitf30.action.VOICE_BUTTON" />
+                <action android:name="com.athoox.auto.action.VOICE_BUTTON" />
             </intent-filter>
         </receiver>
         <!-- Botón de voz del volante, si la radio abre «la app de voz»: actúa como «Hola Athos». -->

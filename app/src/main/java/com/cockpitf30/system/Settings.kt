@@ -4,10 +4,10 @@ import android.content.Context
 import com.cockpitf30.input.IDriveInput
 import com.cockpitf30.weather.Place
 
-/** De dónde salen los datos del coche: la propia radio (caja CAN); «Demo» solo en el recorrido de prueba. */
+/** De dónde salen los datos del coche: el GPS; «Demo» solo en el recorrido de prueba. */
 enum class SourceMode(val label: String) {
     AUTO("Auto"),
-    RADIO("Radio CAN"),
+    RADIO("GPS"),
     DEMO("Demo"),
 }
 

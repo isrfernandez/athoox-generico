@@ -18,7 +18,7 @@ data class WikiSummary(
  * de Wikidata se busca el artículo en español. Gratis y sin clave. Se guardan en memoria.
  */
 object Wiki {
-    private const val UA = "CockpitF30/1.0 (Android head unit)"
+    private const val UA = "AthooxAuto/1.0 (Android head unit)"
     private val cache = HashMap<String, WikiSummary?>()
 
     @Synchronized fun cached(p: Poi): WikiSummary? = cache[p.id]

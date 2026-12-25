@@ -221,7 +221,7 @@ class Conversation {
             "a", "al", "en", "hasta", "un", "una", "poco", "poquito", "el", "la", "lo", "le", "nivel", "y", "solo", "tan", "ya",
         )
         private val LEVEL_SETTINGS = setOf(
-            VoiceSetting.BRIGHTNESS, VoiceSetting.NIGHT_BRIGHTNESS, VoiceSetting.CONTRAST, VoiceSetting.COLOR,
+            VoiceSetting.BRIGHTNESS, VoiceSetting.CONTRAST, VoiceSetting.COLOR,
             VoiceSetting.VOICE_RATE, VoiceSetting.VOICE_PITCH, VoiceSetting.VOICE_VOLUME,
         )
 

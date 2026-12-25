@@ -81,7 +81,6 @@ object LinesMore {
         "La matrícula más antigua de España es de mil novecientos, de Palma de Mallorca: PM uno.",
         "Los primeros coches no tenían volante: se conducían con una palanca, como una barca.",
         "El primer accidente de coche registrado fue en mil setecientos sesenta y nueve: el vehículo de vapor de Cugnot chocó contra una pared en París.",
-        "BMW empezó fabricando motores de avión. Hasta mil novecientos veintiocho no hizo su primer coche.",
         "Las rayas blancas de los pasos de cebra se pintaron por primera vez en Reino Unido en mil novecientos cincuenta y uno.",
         "La primera multa por exceso de velocidad en España se puso en mil novecientos uno, en Madrid, a un coche que iba a unos veinte kilómetros por hora.",
         "El cuentakilómetros es más antiguo que el coche: ya se usaba en carruajes en la antigua Roma.",

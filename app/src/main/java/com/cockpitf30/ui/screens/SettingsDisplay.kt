@@ -55,7 +55,7 @@ internal fun DisplaySettings() {
         ) { DriveModes.setHomeLayout(ctx, HomeLayout.entries[it]) }
         ChoiceRow(
             "Estilo visual",
-            "Athoox: tarjetas de metal y cristal. iDrive: obsidiana, cristal y oro, y tarjetas con borde de color. El vídeo se elige debajo.",
+            "Athoox: tarjetas de metal y cristal. Lux: obsidiana, cristal y oro, y tarjetas con borde de color. El vídeo se elige debajo.",
             UiStyle.entries.map { it.label }, DriveModes.uiStyle.ordinal,
         ) { DriveModes.setUiStyle(ctx, UiStyle.entries[it]) }
         ChoiceRow(
@@ -94,11 +94,9 @@ private fun PanelSettings() {
     val P = com.cockpitf30.system.PanelTuning
     var canWrite by remember { mutableStateOf(P.canWrite(ctx)) }
     var bright by remember { mutableStateOf(P.brightness(ctx)) }
-    var night by remember { mutableStateOf<Int?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val look by P.look.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        night = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { P.nightLevel(ctx) }
         // Al volver de la pantalla del permiso.
         while (true) { kotlinx.coroutines.delay(1500); canWrite = P.canWrite(ctx); bright = P.brightness(ctx) }
     }
@@ -115,11 +113,6 @@ private fun PanelSettings() {
             ActionRow("Control de brillo de la radio", "La barra de brillo del sistema.", "Abrir") {
                 if (!P.openSystemDialog(ctx)) message = "Esta radio no deja abrir su control de brillo desde otra app."
             }
-        }
-        night?.let { n ->
-            StepperRow("Brillo con las luces puestas", "El que pone la radio al encender las luces del coche. De fábrica, 30.", "$n",
-                onMinus = { scope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { P.setNightLevel(ctx, n - 5) }; night = P.nightLevel(ctx) } },
-                onPlus = { scope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { P.setNightLevel(ctx, n + 5) }; night = P.nightLevel(ctx) } })
         }
         StepperRow("Contraste de Athoox", "Negros más hondos y letras más marcadas. 100 = sin tocar.", "${look.contrast}",
             onMinus = { P.setLook(ctx, contrast = look.contrast - 5) }, onPlus = { P.setLook(ctx, contrast = look.contrast + 5) })

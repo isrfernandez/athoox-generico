@@ -35,7 +35,6 @@ import android.telephony.PhoneStateListener
 import android.telephony.SignalStrength
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
-import com.cockpitf30.vehicle.source.VendorCar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -173,7 +172,6 @@ object Connectivity {
     private val MAC = Regex("(?i)\\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\\b")
 
     /** La app de Bluetooth de la radio (vista en el lanzador de serie). */
-    private val RADIO_BT_APP = ComponentName("android.car.app.bt", "android.car.app.bt.BtMain")
 
     // ── Ciclo ────────────────────────────────────────────────────────────────
 
@@ -186,7 +184,6 @@ object Connectivity {
         registerBt(ctx)
         registerCell(ctx)
         registerGps(ctx)
-        btQuery()
         scanWifi()
         loop = scope.launch {
             while (isActive) {
@@ -488,46 +485,8 @@ object Connectivity {
         }
     }
 
-    private fun car(ctx: Context): VendorCar? = VendorCar.connect(ctx).getOrNull()
-
-    private fun radioReq(key: String, args: Bundle? = null): Boolean {
-        val ctx = app ?: return false
-        val c = car(ctx) ?: return false
-        return runCatching { c.requestOneway(key, args); true }.getOrDefault(false)
-    }
-
-    private fun btQuery() { scope.launch(Dispatchers.IO) { radioReq("request.bt.query_pair_list") } }
-
-    private val HFP = listOf("Iniciando", "Libre", "Conectando", "Conectado", "Llamando", "Llamada entrante", "En llamada")
-
     @SuppressLint("MissingPermission")
     private fun readBt(ctx: Context, old: BtState): BtState {
-        // 1) Bluetooth de la radio (módulo goc) por el servicio del coche.
-        val vals = car(ctx)?.let { c -> runCatching { c.read(listOf("state.bt.", "data.bt.")) }.getOrNull() }.orEmpty()
-        if (vals.isNotEmpty()) {
-            val power = intOf(vals["state.bt.power_state"])
-            val hfp = intOf(vals["state.bt.hfp_state"])
-            val connected = hfp != null && hfp >= 3
-            val name = (vals["state.bt.remote_name"] as? String)?.takeIf { it.isNotBlank() && connected }
-            val addr = (vals["state.bt.remote_addr"] as? String)?.takeIf { it.isNotBlank() && connected }
-            val paired = devices(vals["state.bt.pair_list"]).map { it.copy(connected = connected && (it.addr != null && it.addr.equals(addr, true) || it.name == name)) }
-            val found = devices(vals["state.bt.find_phone"]).filter { f -> paired.none { p -> p.addr != null && p.addr.equals(f.addr, true) } }
-            val search = vals["state.bt.search_state"]
-            return old.copy(
-                source = BtSource.RADIO,
-                powered = power?.let { it == 1 },
-                hfp = hfp?.let { HFP.getOrNull(it) },
-                connectedName = name ?: addr?.let { a -> paired.firstOrNull { it.addr.equals(a, true) }?.name },
-                connectedAddr = addr,
-                localName = (vals["state.bt.local_name"] ?: vals["data.bt.local_name"]) as? String,
-                pin = (vals["state.bt.pin"] ?: vals["data.bt.local_pin"]) as? String,
-                paired = paired,
-                found = found,
-                searching = when (search) { is Int -> search != 0; is Boolean -> search; else -> old.searching },
-                raw = vals.entries.filter { it.key.startsWith("state.bt.") && it.key !in NOISY }.joinToString("\n") { "${it.key} = ${com.cockpitf30.vehicle.source.RadioCarData.describe(it.value).take(160)}" },
-            )
-        }
-        // 2) Bluetooth de Android.
         val a = androidAdapter(ctx) ?: return old.copy(source = BtSource.NONE)
         if (Build.VERSION.SDK_INT >= 31 && !has(ctx, Manifest.permission.BLUETOOTH_CONNECT)) return old.copy(source = BtSource.ANDROID, powered = null)
         val on = runCatching { a.isEnabled }.getOrDefault(false)
@@ -635,10 +594,6 @@ object Connectivity {
 
     @SuppressLint("MissingPermission")
     fun setBt(activity: Context, on: Boolean) {
-        val s = _state.value.bt
-        if (s.source == BtSource.RADIO && radioReq(if (on) "request.bt.power_on" else "request.bt.power_off")) {
-            toast(if (on) "Encendiendo el Bluetooth…" else "Apagando el Bluetooth…"); return
-        }
         val a = androidAdapter(activity)
         @Suppress("DEPRECATION")
         val ok = runCatching { if (on) a?.enable() == true else a?.disable() == true }.getOrDefault(false)
@@ -648,15 +603,6 @@ object Connectivity {
 
     @SuppressLint("MissingPermission")
     fun searchBt(activity: Context) {
-        val s = _state.value.bt
-        if (s.source == BtSource.RADIO) {
-            val stop = s.searching
-            if (radioReq(if (stop) "request.bt.stop_find_phone" else "request.bt.start_find_phone")) {
-                _state.update { it.copy(bt = it.bt.copy(searching = !stop)) }
-                if (!stop) { toast("Buscando… pon el móvil visible en su Bluetooth"); scope.launch { delay(30_000); _state.update { it.copy(bt = it.bt.copy(searching = false)) } } }
-                return
-            }
-        }
         val a = androidAdapter(activity)
         val ok = runCatching { a?.cancelDiscovery(); foundAndroid.clear(); a?.startDiscovery() == true }.getOrDefault(false)
         if (ok) { _state.update { it.copy(bt = it.bt.copy(searching = true)) }; toast("Buscando… pon el móvil visible en su Bluetooth") }
@@ -666,16 +612,6 @@ object Connectivity {
     /** Conectar (o emparejar, si es nuevo) [dev]. */
     @SuppressLint("MissingPermission")
     fun connectBt(activity: Context, dev: BtDev) {
-        val s = _state.value.bt
-        if (s.source == BtSource.RADIO) {
-            val args = Bundle().apply { putString("addr", dev.addr ?: ""); putString("name", dev.name); putString("password", s.pin ?: "0000") }
-            if (s.searching) radioReq("request.bt.stop_find_phone")
-            if (radioReq("request.bt.connect", args)) {
-                toast("Conectando con ${dev.name}… acepta en el móvil si lo pide" + (s.pin?.let { " (PIN $it)" } ?: ""))
-                scope.launch { delay(4000); btQuery() }
-                return
-            }
-        }
         val a = androidAdapter(activity) ?: run { openBtApp(activity); return }
         val d = runCatching { a.getRemoteDevice(dev.addr) }.getOrNull() ?: run { openBtApp(activity); return }
         runCatching { a.cancelDiscovery() }
@@ -690,10 +626,6 @@ object Connectivity {
 
     @SuppressLint("MissingPermission")
     fun disconnectBt(activity: Context, dev: BtDev) {
-        if (_state.value.bt.source == BtSource.RADIO) {
-            val args = Bundle().apply { putString("addr", dev.addr ?: ""); putString("name", dev.name) }
-            if (radioReq("request.bt.disconnect", args)) { toast("Desconectando ${dev.name}…"); return }
-        }
         val d = runCatching { androidAdapter(activity)?.getRemoteDevice(dev.addr) }.getOrNull() ?: return
         profileCall(activity, d, "disconnect")
         toast("Desconectando ${dev.name}…")
@@ -702,14 +634,6 @@ object Connectivity {
     /** Olvidar (desemparejar) [dev]. */
     @SuppressLint("MissingPermission")
     fun forgetBt(activity: Context, dev: BtDev) {
-        if (_state.value.bt.source == BtSource.RADIO) {
-            val args = Bundle().apply { putString("addr", dev.addr ?: ""); putString("name", dev.name) }
-            if (radioReq("request.bt.remove_pair_device", args)) {
-                toast("${dev.name} olvidado")
-                scope.launch { delay(1500); btQuery() }
-                return
-            }
-        }
         val d = runCatching { androidAdapter(activity)?.getRemoteDevice(dev.addr) }.getOrNull()
         val ok = d != null && runCatching { d.javaClass.getMethod("removeBond").invoke(d) as Boolean }.getOrDefault(false)
         if (ok) toast("${dev.name} olvidado") else { toast("Olvídalo en el Bluetooth de la radio"); openBtApp(activity) }
@@ -730,7 +654,7 @@ object Connectivity {
     }
 
     fun openBtApp(activity: Context) {
-        open(activity, listOf(Intent().setComponent(RADIO_BT_APP), Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
+        open(activity, listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
     }
 
     /**

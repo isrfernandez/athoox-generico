@@ -405,7 +405,6 @@ object VoiceCommands {
         put(Screen.HOME, "inicio", "el inicio", "pantalla principal", "home")
         put(Screen.CARDS, "tarjetas", "las tarjetas", "menu", "el menu", "pantalla menu", "pantalla de menu", "pantalla del menu")
         put(Screen.RADIO, "emisoras", "las emisoras", "pantalla de la radio")
-        put(Screen.VEHICLE, "vehiculo", "el vehiculo")
         put("mapa", Command.Maps); put("el mapa", Command.Maps); put("maps", Command.Maps); put("navegador", Command.Maps)
         put("musica", Command.Music); put("la musica", Command.Music)
     }
@@ -640,7 +639,6 @@ object VoiceCommands {
             has("gasolinera", "repostar", "echar gasoil", "echar gasolina") -> Command.Open(Screen.FUEL)
             has("mantenimiento", "aceite", "itv", "revision", "cambio de ruedas") -> Command.Open(Screen.MAINTENANCE)
             has("viaje", "consumo", "recorrido") -> Command.Open(Screen.TRIP)
-            has("vehiculo", "coche", "neumatico", "rueda", "puerta", "presion") -> Command.Open(Screen.VEHICLE)
             has("tiempo", "clima", "prevision", "meteo") -> Command.Open(Screen.WEATHER)
             has("telefono", "llama", "llamar", "contacto", "marcador", "agenda") -> Command.Open(Screen.PHONE)
             has("aplicacion", "apps", "app") -> Command.Open(Screen.APPS)
@@ -968,7 +966,7 @@ object VoiceCommands {
             h("donde vives", "donde estas", "de donde eres") -> "where"
             h("duermes", "cuando descansas", "no te cansas", "tienes sueno") -> "sleep"
             h("favorit", "que te gusta", "que musica te gusta", "te gusta la musica", "que te gusta hacer") -> "favorite"
-            h("te gusta", "te parece", "opinas") && h("coche", "bmw", "serie tres") -> "car"
+            h("te gusta", "te parece", "opinas") && h("coche") -> "car"
             h("conduzco bien", "que tal conduzco", "como conduzco", "conduzco mal", "soy buen conductor", "soy buena conductora", "conduzco de lujo") -> "driving"
             h("que opinas de mi", "que piensas de mi", "te caigo bien", "como soy", "te gusto") -> "opinion"
             h("mi amigo", "mi amiga", "somos amigos", "eres mi colega") -> "friend"

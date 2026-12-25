@@ -86,7 +86,6 @@ import com.cockpitf30.ui.components.InitialFocus
 import com.cockpitf30.ui.components.PanelTitle
 import com.cockpitf30.ui.theme.Cockpit
 import com.cockpitf30.vehicle.VehicleRepository
-import com.cockpitf30.vehicle.VehicleState
 import com.cockpitf30.vehicle.trip.TripComputer
 import com.cockpitf30.fuel.FuelStations
 import com.cockpitf30.ui.theme.numeric
@@ -124,7 +123,8 @@ private object CardRowMemory {
 
 private val CARD_WIDTH = 300.dp
 /** Alto del cuadro de instrumentos: 3/4 de los 720 dp de la pantalla. */
-private val CLUSTER_HEIGHT = 540.dp
+/** El cuadro ocupa tres cuartos de la altura, sin pasar de su proporción buena (2,3:1). */
+private val CLUSTER_HEIGHT get() = with(com.cockpitf30.ui.theme.DesignCanvas) { minOf(heightDp * 0.75f, widthDp / 2.3f) }.dp
 private val CARD_GAP = 16.dp
 
 /**
@@ -169,9 +169,8 @@ fun HomeScreen(onOpen: (Screen) -> Unit, part: HomePart = HomePart.CLASSIC) {
             Card("radio", "Radio", "", CardTheme.RADIO, { onOpen(Screen.RADIO) }),
             // Sitios emblemáticos, dónde comer y dónde dormir, por cercanía y popularidad.
             Card("tourism", "Turismo", "Ver, comer y dormir", CardTheme.TOURISM, { onOpen(Screen.TOURISM) }),
-            Card("trip", "Datos de viaje", "Duración, km y consumo", CardTheme.TRIP, { onOpen(Screen.TRIP) }, Alignment.BottomStart) { TripBody() },
+            Card("trip", "Datos de viaje", "Duración, km y velocidad", CardTheme.TRIP, { onOpen(Screen.TRIP) }, Alignment.BottomStart) { TripBody() },
             Card("weather", "Tiempo", "", CardTheme.WEATHER, { onOpen(Screen.WEATHER) }),
-            Card("vehicle", "Vehículo", "iDrive original del coche", CardTheme.VEHICLE, { onOpen(Screen.VEHICLE) }),
             Card("phone", "Teléfono", "Marcador y contactos", CardTheme.PHONE, { onOpen(Screen.PHONE) }),
             // Wi-Fi, Bluetooth, cobertura de la SIM y GPS sin salir de la app.
             Card("connect", "Conexiones", "Wi-Fi, Bluetooth, 4G y GPS", CardTheme.CONNECT, { onOpen(Screen.CONNECTIONS) }, Alignment.BottomStart) { ConnectBody() },
@@ -623,28 +622,6 @@ internal fun openMaps(context: Context) {
     launch(context, intent)
 }
 
-/**
- * Pasa la pantalla al iDrive original del coche, igual que el botón del lanzador de la radio:
- * la actividad OsuInfoActivity de CarCanbus manda a la caja CAN la orden de enseñar el vídeo del
- * iDrive y se cierra. Allí, con la ruleta, está «Estado del vehículo» (neumáticos, puertas…).
- * Para volver, el botón de inicio o atrás de la radio.
- */
-internal fun openOriginalBmw(context: Context) {
-    val candidates = listOf(
-        "android.car.app.canbus" to "android.car.app.canbus.instance.osuwy.activity.OsuInfoActivity",
-        "android.car.app.video_original" to "android.car.app.video_original.OriginalMain",
-        "android.car.app.canbus" to "android.car.app.canbus.activity.MainActivity",
-    )
-    for ((pkg, cls) in candidates) {
-        try {
-            context.startActivity(Intent().setClassName(pkg, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return
-        } catch (_: Exception) {
-        }
-    }
-    Toast.makeText(context, "No encuentro la app del coche original", Toast.LENGTH_SHORT).show()
-}
-
 internal fun openMusic(context: Context) = launch(
     context,
     context.packageManager.getLaunchIntentForPackage("com.spotify.music")
@@ -658,7 +635,7 @@ internal fun launch(context: Context, intent: Intent) {
     }
 }
 
-enum class Screen { HOME, CARDS, VEHICLE, TRIP, APPS, DIAGNOSTICS, SETTINGS, WEATHER, PHONE, FUEL, PERFORMANCE, ROUTE, MAINTENANCE, RADIO, TOURISM, CONNECTIONS, QUIZ }
+enum class Screen { HOME, CARDS, TRIP, APPS, DIAGNOSTICS, SETTINGS, WEATHER, PHONE, FUEL, PERFORMANCE, ROUTE, MAINTENANCE, RADIO, TOURISM, CONNECTIONS, QUIZ }
 
 /** Aviso en la tarjeta del juego cuando hay una partida a medias. */
 @Composable

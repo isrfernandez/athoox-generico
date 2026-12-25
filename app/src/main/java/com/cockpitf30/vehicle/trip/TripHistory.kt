@@ -184,7 +184,7 @@ companion object {
         val tip = if (worst.first < 0.25) "Conducción muy fina: suave y constante."
         else when (worst.second) {
             0 -> "Anticipa más: acelerones y frenadas suben el consumo."
-            1 -> "Mucho tiempo parado con el motor en marcha."
+            1 -> "Mucho tiempo parado durante el viaje."
             2 -> "Mucho rato por encima de 120: a 130 gasta un 20 % más."
             else -> "Consumo alto: cambia antes de marcha y mantén el ritmo."
         }

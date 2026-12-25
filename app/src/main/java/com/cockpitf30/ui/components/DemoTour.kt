@@ -112,7 +112,7 @@ object DemoTour {
     )
 
     /** Lo que se le «dice» al asistente en la demo (probado en VoiceCommandsTest). */
-    const val ASK_RANGE = "¿cuánta autonomía me queda?"
+    const val ASK_SPEED = "¿a qué velocidad vamos?"
     const val ASK_FUEL = "busca la gasolinera más cercana"
     const val ASK_CHAT = "cuéntame una curiosidad"
     const val ASK_EAT = "¿dónde puedo comer por aquí?"
@@ -140,9 +140,9 @@ object DemoTour {
 
     val steps: List<Step> = listOf(
         Step(Screen.HOME, "Inicio · vista Athoox", "Demo por Madrid: de Atocha por el Prado y la Castellana hasta Plaza de Castilla. Con tu estilo y tu vídeo; el cuadro tiene tres vistas: Athoox, coche y mapa.", 6, clusterPage = -1),
-        Step(Screen.HOME, "Asistente Athoox", "«Athoox, ¿cuánta autonomía me queda?»: contesta por voz y el triángulo late con su voz.", 11, clusterPage = -1) {
+        Step(Screen.HOME, "Asistente Athoox", "«Athoox, ¿a qué velocidad vamos?»: contesta por voz y el triángulo late con su voz.", 11, clusterPage = -1) {
             delay(400)
-            VoiceAssistant.demoAsk(ASK_RANGE)
+            VoiceAssistant.demoAsk(ASK_SPEED)
         },
         Step(Screen.HOME, "Charla con Athoox", "«Cuéntame una curiosidad»: también cuenta chistes, adivinanzas y refranes, y no repite hasta agotarlos.", 10, clusterPage = -1) {
             delay(400)
@@ -202,9 +202,9 @@ object DemoTour {
             delay(400)
             VoiceAssistant.demoAsk(ASK_SLEEP)
         },
-        Step(Screen.TRIP, "Viaje", "Ordenador de a bordo: viaje actual y anteriores, consumo, distancia y tiempo.", 8, hold = false) {
+        Step(Screen.TRIP, "Viaje", "Ordenador de a bordo: viaje actual y anteriores, distancia, velocidad y tiempo.", 8, hold = false) {
             delay(3000)
-            caption("Al parar el motor sale el resumen del trayecto con la nota de eficiencia y la semana.")
+            caption("Al llegar sale el resumen del trayecto con la nota de eficiencia y la semana.")
             TripComputer.showSummary()
             try { awaitCancellation() } finally { TripComputer.dismissSummary() }
         },
@@ -284,7 +284,7 @@ object DemoTour {
         Step(Screen.CONNECTIONS, "Conexiones", "Wi-Fi, Bluetooth, cobertura de la SIM 4G y GPS sin salir de Athoox: conectar, emparejar y ver la señal.", 4),
         Step(Screen.MAINTENANCE, "Mantenimiento", "Aceite, frenos, ITV y demás avisos con los kilómetros que faltan.", 4),
         Step(Screen.APPS, "Apps", "Todas las apps de la radio, en grupos y en el orden que quieras.", 3),
-        Step(Screen.PERFORMANCE, "Rendimiento · modo Sport", "Paleta roja, potencia y par estimados, G-meter, altitud y cronómetro automático.", 27, mode = DriveMode.SPORT) {
+        Step(Screen.PERFORMANCE, "Rendimiento · modo Sport", "Paleta roja, potencia estimada, G-meter, altitud y cronómetro automático.", 27, mode = DriveMode.SPORT) {
             caption("Primero, parado: con 1 s quieto el cronómetro queda armado.")
             DemoDrive.target = 0f
             var waited = 0L

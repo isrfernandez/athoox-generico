@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,9 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -29,7 +26,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.cockpitf30.service.VehicleService
 import com.cockpitf30.system.AppSettings
 import com.cockpitf30.ui.components.FocusTile
 import com.cockpitf30.ui.components.InitialFocus
@@ -45,8 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.cockpitf30.ui.theme.numeric
 import com.cockpitf30.ui.theme.Cockpit
 import com.cockpitf30.vehicle.VehicleRepository
-import com.cockpitf30.ui.theme.DESIGN_HEIGHT_DP
-import com.cockpitf30.ui.theme.DESIGN_WIDTH_DP
 import com.cockpitf30.ui.theme.appliedBandsPx
 import com.cockpitf30.ui.theme.appliedDesignDensity
 
@@ -77,8 +71,6 @@ fun DiagnosticsScreen() {
     val settings = remember { AppSettings(context) }
     val status by VehicleRepository.status.collectAsStateWithLifecycle()
     val input by VehicleRepository.inputLog.collectAsStateWithLifecycle()
-    val radioValues by com.cockpitf30.vehicle.source.RadioCarData.values.collectAsStateWithLifecycle()
-    val radioChanges by com.cockpitf30.vehicle.source.RadioCarData.changes.collectAsStateWithLifecycle()
     val vehicle by VehicleRepository.state.collectAsStateWithLifecycle()
     val route by com.cockpitf30.nav.RouteTracker.state.collectAsStateWithLifecycle()
     val gpsRetries by com.cockpitf30.nav.RouteTracker.retries.collectAsStateWithLifecycle()
@@ -86,7 +78,7 @@ fun DiagnosticsScreen() {
     // El puerto serie no daba nada en esta radio: ya no se ofrece (si alguien lo tenía elegido, se ve marcado igual).
 
     // Lo de la radio va al principio: el informe completo pasa de 150 KB y al compartir se recorta.
-    fun report() = buildReport(context, status, input) + radioReport(radioValues, radioChanges, vehicle, context)
+    fun report() = buildReport(context, status, input) + radioReport(vehicle)
 
     val first = remember { FocusRequester() }
     InitialFocus(first)
@@ -141,71 +133,12 @@ fun DiagnosticsScreen() {
                 }
             }
             item {
-                DiagCard("Botón Sport / Comfort / Eco Pro") {
-                    Info("Para saber si el coche le cuenta a la radio el modo de conducción. Con el motor en marcha y parado: pulsa aquí el modo " +
-                        "que vas a poner, luego el botón del coche, y deja 5 segundos antes del siguiente. Al acabar, guarda el informe.", Cockpit.TextDim)
-                    ChipRow(listOf("Voy a pulsar Sport", "Voy a pulsar Comfort", "Voy a pulsar Eco Pro"), -1) {
-                        val what = "voy a pulsar " + listOf("SPORT", "COMFORT", "ECO PRO")[it]
-                        com.cockpitf30.vehicle.source.CanBoxData.mark(what)
-                        com.cockpitf30.vehicle.source.RadioCarData.note("──── $what")
-                    }
-                    now.let {
-                        val can = com.cockpitf30.vehicle.source.CanBoxData.changes().take(8)
-                        Info("Caja del coche (lo más nuevo arriba):", Cockpit.TextDim)
-                        if (can.isEmpty()) Info("sin cambios todavía", Cockpit.TextDim) else can.forEach { l -> Mono(l) }
-                        Info("Datos de la radio:", Cockpit.TextDim)
-                        radioChanges.take(6).forEach { l -> Mono(l) }
-                    }
-                }
-            }
-            item {
                 DiagCard("Estado") {
                     Info("Versión instalada: ${installedVersion(context)}", Cockpit.BlueLight)
                     Info("Fuente: ${status.sourceName} · ${if (status.connected) "conectada" else "desconectada"}")
                     status.lastError?.let { Info("Último error: $it", Cockpit.Alert) }
                     ChipRow(listOf("Compartir informe", "Guardar informe en Descargas"), -1) {
                         if (it == 0) shareReport(context, report()) else saveReport(context, report())
-                    }
-                }
-            }
-            item {
-                DiagCard("Quién conduce (llave)") {
-                    Info("Tramas de ajustes de este arranque: ${com.cockpitf30.system.DriverId.keyNote ?: com.cockpitf30.system.CarKey.describe()}")
-                    Info("Conductor por la llave: ${com.cockpitf30.system.DriverId.keyMatch ?: "aún sin mirar"}")
-                    Info("Bytes que distinguen las llaves guardadas: ${com.cockpitf30.system.CarKey.distinguishing(context)}")
-                    Info("La caja no da el número de llave. Arranca con cada llave, con su conductor puesto, y mira si cambia algo en las tramas 43 a 47 (la 12 son litros, cinturones y freno de mano: cambia siempre):")
-                    com.cockpitf30.system.DriverId.starts(context).ifEmpty { listOf("Aún ninguna: se guarda 20 s después de arrancar, si llegan tramas de la caja.") }
-                        .forEach { Info(it) }
-                }
-            }
-            item {
-                DiagCard("Botón de voz del volante") {
-                    Info(com.cockpitf30.assistant.VoiceButton.claimNote, Cockpit.TextDim)
-                    var code by remember { mutableStateOf(com.cockpitf30.assistant.VoiceButton.wheelCode(context)) }
-                    var learning by remember { mutableStateOf(false) }
-                    LaunchedEffect(learning) {
-                        while (learning) {
-                            kotlinx.coroutines.delay(300)
-                            if (System.currentTimeMillis() > com.cockpitf30.assistant.VoiceButton.learnUntil) {
-                                learning = false; code = com.cockpitf30.assistant.VoiceButton.wheelCode(context)
-                            }
-                        }
-                    }
-                    Info(
-                        when {
-                            learning -> "Pulsa ahora el botón de voz del volante (15 s)…"
-                            code >= 0 -> "Botón de voz del volante aprendido: tecla %02X %02X de la caja CAN. Pulsarlo es como decir «Hola Athoox».".format(code shr 8, code and 0xFF)
-                            else -> "Sin aprender. La radio no avisa del botón de voz, pero la caja CAN manda las teclas del volante: pulsa Aprender y luego el botón."
-                        },
-                        if (code >= 0 && !learning) Cockpit.BlueLight else Cockpit.Text,
-                    )
-                    Info("Última tecla del volante: ${com.cockpitf30.assistant.VoiceButton.lastWheel ?: "ninguna desde que arrancó la app"}", Cockpit.TextDim)
-                    ChipRow(listOf("Aprender botón de voz", "Olvidarlo", "Volver a asignar la tecla de voz"), -1) {
-                        when (it) {
-                            0 -> { com.cockpitf30.assistant.VoiceButton.learnUntil = System.currentTimeMillis() + 15_000; learning = true }
-                            1 -> { com.cockpitf30.assistant.VoiceButton.setWheelCode(context, -1); code = -1 }
-                            else -> Thread({ com.cockpitf30.assistant.VoiceButton.claim(context) }, "boton-voz").start()
-                        }
                     }
                 }
             }
@@ -229,8 +162,8 @@ fun DiagnosticsScreen() {
             }
             item {
                 val tripLog by com.cockpitf30.vehicle.trip.TripComputer.summaryLog.collectAsStateWithLifecycle()
-                DiagCard("Resumen al apagar el motor") {
-                    Info("Se enseña al apagar el motor (rpm a cero o contacto quitado) si el trayecto pasa de ${com.cockpitf30.vehicle.trip.TripComputer.SUMMARY_MIN_KM} km; si la radio se apaga antes, al volver a arrancar.", Cockpit.TextDim)
+                DiagCard("Resumen al llegar") {
+                    Info("Se enseña tras cuatro minutos parado si el trayecto pasa de ${com.cockpitf30.vehicle.trip.TripComputer.SUMMARY_MIN_KM} km; si la radio se apaga antes, al volver a arrancar.", Cockpit.TextDim)
                     ChipRow(listOf("Ver el resumen ahora"), -1) { com.cockpitf30.vehicle.trip.TripComputer.showSummary() }
                     if (tripLog.isEmpty()) Info("Sin eventos todavía", Cockpit.TextDim)
                     tripLog.take(15).forEach { Mono(it) }
@@ -253,18 +186,20 @@ fun DiagnosticsScreen() {
                     if (showSensors) {
                         val sensors = remember { com.cockpitf30.vehicle.telemetry.Telemetry.sensorList(context) }
                         sensors.forEach { Info(it) }
-                        val lights = radioValues["state.main.headlight_state"]
-                        Info("Faros (state.main.headlight_state): ${lights ?: "?"} · oscuro: ${if (com.cockpitf30.ui.theme.DriveModes.dark) "sí" else "no"} (${com.cockpitf30.ui.theme.NightDetector.reason})", Cockpit.BlueLight)
+                        Info("Oscuro: ${if (com.cockpitf30.ui.theme.DriveModes.dark) "sí" else "no"} (${com.cockpitf30.ui.theme.NightDetector.reason})", Cockpit.BlueLight)
                     }
                 }
             }
             item {
-                DiagCard("Datos del coche (la propia radio)") {
-                    Info("Leído: ${vehicleSummary(vehicle)}")
-                    if (com.cockpitf30.vehicle.source.CanBoxData.summary().isEmpty()) Info("Caja CAN: todavía no ha llegado ninguna trama", Cockpit.TextDim)
-                    else Info("Caja CAN: ${canBoxSummary(radioValues)}")
-                    val es = com.cockpitf30.drive.EngineSound
-                    Info("Rpm de la caja: cada ${es.gapAvgMs} ms de media, la más lenta ${es.gapMaxMs} ms · Sonido deportivo: ${es.status}", Cockpit.TextDim)
+                DiagCard("Velocidad y potencia") {
+                    now.let {
+                        val g = com.cockpitf30.vehicle.source.GpsSpeed
+                        val t = com.cockpitf30.vehicle.telemetry.Telemetry.state.value
+                        Info("Velocidad por GPS: ${g.kmh?.let { v -> "%.1f km/h".format(v) } ?: "sin señal"} · aceleración ${g.accel?.let { a -> "%.2f m/s²".format(a) } ?: "—"} · ${status.framesReceived} medidas")
+                        Info(if (g.imuTrusted) "Acelerómetro: cuadra con el GPS y se usa para afinar." else "Acelerómetro: no se usa (no hay, o aún no ha cuadrado con el GPS; hacen falta unos minutos de acelerar y frenar).", Cockpit.TextDim)
+                        val c = com.cockpitf30.vehicle.CarSpec.now
+                        Info("Potencia estimada: ${t.powerCv?.let { v -> "%.0f CV".format(v) } ?: "—"} con ${c.massKg.toInt()} kg en marcha, ${c.body.label.lowercase()}", Cockpit.TextDim)
+                    }
                 }
             }
             item {
@@ -310,12 +245,12 @@ fun DiagnosticsScreen() {
                 val cfg = context.resources.configuration
                 DiagCard("Pantalla") {
                     Info("${dm.widthPixels} x ${dm.heightPixels} px · ${dm.densityDpi} dpi · densidad ${"%.2f".format(dm.density)} · letra x${"%.2f".format(cfg.fontScale)}")
-                    Info("Escala aplicada: ${"%.3f".format(appliedDesignDensity)} (lienzo ${DESIGN_WIDTH_DP.toInt()}x${DESIGN_HEIGHT_DP.toInt()}) · bandas ${appliedBandsPx.first} px lados, ${appliedBandsPx.second} px arriba/abajo")
+                    Info("Escala aplicada: ${"%.3f".format(appliedDesignDensity)} (lienzo ${com.cockpitf30.ui.theme.DesignCanvas.widthDp.toInt()}x${com.cockpitf30.ui.theme.DesignCanvas.heightDp.toInt()}) · bandas ${appliedBandsPx.first} px lados, ${appliedBandsPx.second} px arriba/abajo")
                     Info("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}) · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
                 }
             }
             item {
-                DiagCard("Eventos de entrada (gira el iDrive y pulsa botones)") {
+                DiagCard("Eventos de entrada (gira la ruleta y pulsa botones)") {
                     if (input.isEmpty()) Info("Ninguno todavía")
                     input.forEach { Mono(it) }
                 }
@@ -419,20 +354,9 @@ private fun buildReport(
 }
 
 private fun vehicleSummary(v: com.cockpitf30.vehicle.VehicleState): String =
-    "velocidad ${v.speedKmh ?: "?"} km/h · rpm ${v.rpm ?: "?"} · exterior ${v.outsideTempC ?: "?"} °C · autonomía ${v.rangeKm ?: "?"} km"
+    "velocidad ${v.speedKmh ?: "?"} km/h"
 
-/** Lo que dice la caja CAN y no cabe en VehicleState: freno de mano, cinturones, litros, kilometraje. */
-private fun canBoxSummary(values: Map<String, String>): String {
-    fun yes(k: String, si: String, no: String) = when (values[k]) { "true" -> si; "false" -> no; else -> "?" }
-    // «ACC» aquí es el contacto de la llave (accesorios), no el control de crucero activo: con el
-    // motor en marcha siempre está puesto.
-    return "contacto (llave) ${yes("can.acc", "puesto", "quitado")} · freno de mano ${yes("can.handbrake", "puesto", "quitado")} · " +
-        "cierre ${yes("can.central_lock", "cerrado", "abierto")} · cinturón conductor ${yes("can.belt_driver", "puesto", "sin poner")} · " +
-        "combustible ${values["can.fuel_liters"] ?: "?"} · km ${values["can.mileage"] ?: "?"} · autonomía ${values["can.fuel_range"] ?: "?"} · " +
-        "d7 (¿temperatura?) ${values["can.d7_raw"] ?: "?"} · d8 ${values["can.d8_raw"] ?: "?"} · velocidad ${values["can.speed"] ?: "?"} · rpm ${values["can.rpm"] ?: "?"}"
-}
-
-private fun radioReport(values: Map<String, String>, changes: List<String>, vehicle: com.cockpitf30.vehicle.VehicleState, context: android.content.Context): String = buildString {
+private fun radioReport(vehicle: com.cockpitf30.vehicle.VehicleState): String = buildString {
     appendLine()
     appendLine("== Asistente")
     val va = com.cockpitf30.assistant.VoiceAssistant
@@ -445,24 +369,11 @@ private fun radioReport(values: Map<String, String>, changes: List<String>, vehi
     appendLine("== Fluidez")
     com.cockpitf30.system.FrameStats.summary().forEach { appendLine(it) }
     appendLine()
-    appendLine("== Llave")
-    appendLine("Tramas: ${com.cockpitf30.system.DriverId.keyNote ?: com.cockpitf30.system.CarKey.describe()} · se parece a: ${com.cockpitf30.system.DriverId.keyMatch ?: "?"} · distinguen: ${com.cockpitf30.system.CarKey.distinguishing(context)}")
-    com.cockpitf30.system.DriverId.starts(context).forEach { appendLine(it) }
-    appendLine()
-    appendLine("== Datos del coche (radio)")
+    appendLine("== Datos del coche")
     appendLine(vehicleSummary(vehicle))
     appendLine()
-    appendLine("== Caja CAN (tramas callback.pt.canbus_cmd)")
-    appendLine(canBoxSummary(values))
-    appendLine("rpm cada ${com.cockpitf30.drive.EngineSound.gapAvgMs} ms de media, la más lenta ${com.cockpitf30.drive.EngineSound.gapMaxMs} ms (pedidas cada ${AppSettings(context).canQueryMs} ms) · sonido: ${com.cockpitf30.drive.EngineSound.status}")
-    com.cockpitf30.vehicle.source.CanBoxData.summary().forEach(::appendLine)
-    appendLine("-- cambios de contenido (la más nueva arriba)")
-    com.cockpitf30.vehicle.source.CanBoxData.changes().forEach(::appendLine)
-    appendLine()
-    values.toSortedMap().forEach { (k, v) -> appendLine("$k = $v") }
-    appendLine()
-    appendLine("== Cambios de claves")
-    changes.forEach(::appendLine)
+    val g = com.cockpitf30.vehicle.source.GpsSpeed
+    appendLine("GPS ${g.kmh} km/h · aceleración ${g.accel} · acelerómetro ${if (g.imuTrusted) "fiable" else "sin usar"} · ${com.cockpitf30.vehicle.CarSpec.now}")
 }
 
 internal fun shareReport(context: android.content.Context, text: String, subject: String = "Athoox diagnóstico") {

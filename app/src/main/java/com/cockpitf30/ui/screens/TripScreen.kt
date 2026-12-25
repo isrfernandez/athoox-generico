@@ -82,18 +82,7 @@ fun TripScreen() {
         Column(Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Timeline(trip, ongoing, Modifier.fillMaxWidth().height(132.dp))
             Row(Modifier.fillMaxWidth().height(132.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                val cons = trip?.avgConsumption(trips.tankLiters)
                 Stat("Distancia", trip?.let { km(it.distanceKm) } ?: "--", "km", accent = Color(0xFF4FA3FF))
-                Stat(
-                    "Consumo medio", cons?.let { "%.1f".format(Locale("es"), it) } ?: "--", "l/100 km",
-                    note = when {
-                        trip == null -> null
-                        trip.consumptionFromCar -> "Ordenador de a bordo"
-                        cons != null -> "Estimado por el depósito"
-                        else -> "Necesita más km o datos del CAN"
-                    },
-                    accent = Color(0xFFFFB74D),
-                )
                 Stat("Velocidad media", trip?.avgSpeedKmh?.toString() ?: "--", "km/h", accent = Color(0xFF7FD3FF))
                 Stat("Velocidad máx.", trip?.takeIf { it.maxSpeedKmh > 0 }?.maxSpeedKmh?.toString() ?: "--", "km/h", accent = Color(0xFFFF6B6B))
                 Stat("En movimiento", trip?.let { duration(it.movingMillis) } ?: "--", null, accent = Cockpit.Ok)
@@ -285,7 +274,7 @@ private fun LastTrip(trip: Trip?, tank: Float, modifier: Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Mini(km(trip.distanceKm), "km")
             Mini(duration(trip.durationMillis), null)
-            Mini(trip.avgConsumption(tank)?.let { "%.1f".format(Locale("es"), it) } ?: "--", "l/100")
+            Mini(trip.avgSpeedKmh?.toString() ?: "--", "km/h")
         }
     }
 }

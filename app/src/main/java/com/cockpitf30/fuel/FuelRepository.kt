@@ -116,7 +116,7 @@ object FuelRepository {
         conn.connectTimeout = 15_000
         conn.readTimeout = 60_000
         conn.setRequestProperty("Accept", "application/json")
-        conn.setRequestProperty("User-Agent", "CockpitF30/0.9 (Android head unit; personal use)")
+        conn.setRequestProperty("User-Agent", "AthooxAuto/0.9 (Android head unit; personal use)")
         try {
             if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
             return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }

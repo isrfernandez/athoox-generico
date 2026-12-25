@@ -63,7 +63,7 @@ enum class DayTheme(val label: String) {
  */
 enum class UiStyle(val label: String, val subtitle: String) {
     ATHOOX("Athoox", "Metal y cristal"),
-    IDRIVE("iDrive", "Obsidiana, cristal y oro"),
+    IDRIVE("Lux", "Obsidiana, cristal y oro"),
 }
 
 /**
@@ -75,7 +75,7 @@ enum class UiStyle(val label: String, val subtitle: String) {
 enum class VideoScene(val label: String) {
     ORIGINAL("Athoox Original"),
     ADVANCED("Athoox Avanzado"),
-    IDRIVE("iDrive"),
+    IDRIVE("Lux"),
 }
 
 /**

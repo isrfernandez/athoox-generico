@@ -4,28 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import android.util.Log
-import com.cockpitf30.vehicle.source.VendorCar
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * Pantalla: lo que de verdad se puede cambiar desde una app en la ZQ9109.
- *
- * Lo que había en la 1.0.59/1.0.60 (claves `data.factory.tft_*`) no hacía nada: analizando el
- * lanzador de fábrica, esas claves solo están declaradas en la librería del coche y nadie las usa en
- * caliente; el brillo/contraste/saturación del panel van en la configuración de arranque de la radio
- * («lcd_bri», «lcd_con», «lcd_sat» de BootConfig), que lee el sistema al encender. Desde una app no se
- * tocan. Lo que sí funciona:
- *  - Brillo de la pantalla: el de Android (Settings.System.SCREEN_BRIGHTNESS), con el permiso
- *    «Modificar ajustes del sistema»; sin él, se abre el control de brillo de la radio.
- *  - Brillo con luces: `data.set.night_brightness_level` (0–100, de fábrica 30), el que pone la radio
- *    al encender las luces del coche.
+ * Pantalla: lo que se puede cambiar desde una app en cualquier radio Android.
+ *  - Brillo: el de Android (Settings.System.SCREEN_BRIGHTNESS), con el permiso «Modificar ajustes del
+ *    sistema»; sin él, se abre el control de brillo de la radio.
  *  - Contraste y color de Athoox: una matriz de color sobre toda la app (solo si no es neutra).
  */
 object PanelTuning {
-    private const val TAG = "PanelTuning"
-    const val NIGHT_KEY = "data.set.night_brightness_level"
-    private val OLD_FACTORY = listOf("data.factory.tft_brightness", "data.factory.tft_contrast", "data.factory.tft_saturation", "data.factory.wy.back_light_brightness")
 
     /** Contraste y saturación de la app (100 = sin tocar). Lo lee MainActivity. */
     val look = MutableStateFlow(Look(100, 100))
@@ -93,32 +80,5 @@ object PanelTuning {
     /** El control de brillo de la propia radio (la barra del sistema). */
     fun openSystemDialog(context: Context): Boolean = listOf("com.android.intent.action.SHOW_BRIGHTNESS_DIALOG", "android.intent.action.SHOW_BRIGHTNESS_DIALOG").any { a ->
         runCatching { context.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)
-    }
-
-    // ── Brillo con luces (servicio del coche) ────────────────────────────
-
-    fun nightLevel(context: Context): Int? = runCatching {
-        VendorCar.connect(context).getOrNull()?.getInt(NIGHT_KEY, -1)?.takeIf { it in 0..100 }
-    }.getOrNull()
-
-    fun setNightLevel(context: Context, v: Int): Boolean = runCatching {
-        val ok = VendorCar.connect(context).getOrThrow().setInt(NIGHT_KEY, v.coerceIn(5, 100))
-        Log.i(TAG, "$NIGHT_KEY = $v (${if (ok) "aceptado" else "rechazado"})")
-        ok
-    }.getOrDefault(false)
-
-    /**
-     * Una vez: si la 1.0.59/1.0.60 llegó a cambiar las claves de fábrica, se dejan como estaban (por
-     * si la radio las aplica al reiniciar).
-     */
-    fun undoOldFactoryTuning(context: Context) {
-        val old = context.getSharedPreferences("panel_tuning", Context.MODE_PRIVATE)
-        if (old.all.isEmpty() || old.getBoolean("undone", false)) return
-        val car = VendorCar.connect(context).getOrNull() ?: return
-        OLD_FACTORY.forEach { k ->
-            val orig = old.getInt(k, -1)
-            if (orig >= 0) runCatching { if (car.getInt(k, -1) != orig) car.setInt(k, orig) }
-        }
-        old.edit().putBoolean("undone", true).apply()
     }
 }

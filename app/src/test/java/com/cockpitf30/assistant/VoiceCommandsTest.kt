@@ -58,7 +58,6 @@ class VoiceCommandsTest {
     @Test
     fun opensScreens() {
         assertEquals(Command.Open(Screen.FUEL), VoiceCommands.parse("abre las gasolineras"))
-        assertEquals(Command.Open(Screen.VEHICLE), VoiceCommands.parse("muestra el vehículo"))
         assertEquals(Command.Open(Screen.TRIP), VoiceCommands.parse("datos de viaje"))
         assertEquals(Command.Open(Screen.WEATHER), VoiceCommands.parse("el tiempo"))
         assertEquals(Command.Open(Screen.PHONE), VoiceCommands.parse("teléfono"))

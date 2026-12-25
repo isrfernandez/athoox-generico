@@ -32,7 +32,7 @@ class PolishTest {
         assertEquals(Command.Setting(VoiceSetting.BRIGHTNESS, SettingOp.UP), p("sube el brillo"))
         assertEquals(Command.Setting(VoiceSetting.BRIGHTNESS, SettingOp.SET, 60), p("pon el brillo al 60"))
         assertEquals(Command.Setting(VoiceSetting.BRIGHTNESS, SettingOp.DOWN), p("baja el brillo de la pantalla"))
-        assertEquals(Command.Setting(VoiceSetting.NIGHT_BRIGHTNESS, SettingOp.DOWN), p("baja el brillo con las luces"))
+        assertEquals(Command.Setting(VoiceSetting.BRIGHTNESS, SettingOp.DOWN), p("baja el brillo con las luces"))
         assertEquals(Command.Setting(VoiceSetting.VOICE_RATE, SettingOp.DOWN), p("habla más despacio"))
         assertEquals(Command.Setting(VoiceSetting.VOICE_RATE, SettingOp.UP), p("habla más rápido"))
         assertEquals(Command.Setting(VoiceSetting.VOICE_PITCH, SettingOp.DOWN), p("pon la voz más grave"))

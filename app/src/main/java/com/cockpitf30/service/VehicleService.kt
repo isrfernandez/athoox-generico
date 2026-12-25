@@ -18,7 +18,7 @@ import com.cockpitf30.ui.MainActivity
 import com.cockpitf30.vehicle.VehicleRepository
 import com.cockpitf30.vehicle.trip.TripComputer
 import com.cockpitf30.vehicle.source.DemoSource
-import com.cockpitf30.vehicle.source.RadioCarSource
+import com.cockpitf30.vehicle.source.GpsSource
 import com.cockpitf30.vehicle.source.VehicleDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -113,10 +113,10 @@ class VehicleService : LifecycleService() {
         sourceScope = null
     }
 
-    /** Los datos del coche llegan por la propia radio (caja CAN); «Demo» solo para el recorrido de prueba. */
+    /** Sin conexión con el coche: la velocidad sale del GPS. Aquí se elegiría un lector OBD-II; «Demo», solo para el recorrido de prueba. */
     private fun createSource(settings: AppSettings): VehicleDataSource = when (settings.sourceMode) {
         SourceMode.DEMO -> DemoSource()
-        else -> RadioCarSource(this)
+        else -> GpsSource()
     }
 
     private fun buildNotification(): Notification {
@@ -135,7 +135,7 @@ class VehicleService : LifecycleService() {
 
     companion object {
         private const val NOTIFICATION_ID = 1
-        private const val ACTION_RESTART = "com.cockpitf30.RESTART_SOURCE"
+        private const val ACTION_RESTART = "com.athoox.auto.RESTART_SOURCE"
         private const val EXTRA_FROM_UI = "from_ui"
 
         /** Desde la app en pantalla (también cuando vuelve delante): así puede usar el micrófono después. */

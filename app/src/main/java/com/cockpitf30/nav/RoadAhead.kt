@@ -324,7 +324,7 @@ object RoadAhead {
         c.connectTimeout = 15_000; c.readTimeout = 70_000
         c.requestMethod = "POST"; c.doOutput = true
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        c.setRequestProperty("User-Agent", "CockpitF30/1.0")
+        c.setRequestProperty("User-Agent", "AthooxAuto/1.0")
         return try {
             c.outputStream.use { it.write(body.toByteArray()) }
             if (c.responseCode !in 200..299) error("HTTP ${c.responseCode}")

@@ -64,7 +64,7 @@ internal fun DrawScope.drawPageDots(g: GeoPx, bottom: Float, page: Float) {
  * maletero abiertos (brillo rojo) y se rotula arriba qué está abierto.
  */
 internal fun DrawScope.drawCar(
-    g: GeoPx, scene: CarScene, rangeKm: Int?, service: ServiceMark?, tm: TextMeasurer, st: Overlay, bounds: Rect,
+    g: GeoPx, scene: CarScene, altitudeM: Int?, service: ServiceMark?, tm: TextMeasurer, st: Overlay, bounds: Rect,
 ) {
     run {
         val top = bounds.top
@@ -89,10 +89,9 @@ internal fun DrawScope.drawCar(
 
         // Punto de la escena (píxeles de home_car_scene) en pantalla.
         fun at(px: Float, py: Float) = Offset(bounds.left + (px - sl) * sc, top + (py - st0) * sc)
-        // Sin presiones de rueda: la caja CAN no las manda (se ven en el iDrive original).
-        // Autonomía arriba a la derecha, sin línea.
+        // Altitud arriba a la derecha, sin línea.
         val range = at(905f, 250f)
-        marker(tm, st, "AUTONOMÍA", rangeKm?.toString() ?: "--", " km", null, range, alignRight = false)
+        marker(tm, st, "ALTITUD", altitudeM?.toString() ?: "--", " m", null, range, alignRight = false)
         // Y en simetría, a la izquierda del coche, lo más urgente del mantenimiento.
         service?.let { sv ->
             marker(tm, st, sv.caption, sv.value, sv.unit, null, Offset(2 * bounds.center.x - range.x, range.y), alignRight = true, status = sv.color)

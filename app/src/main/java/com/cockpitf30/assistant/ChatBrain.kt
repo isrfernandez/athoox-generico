@@ -35,7 +35,7 @@ object ChatBrain {
     fun prompt(heard: String, history: List<Turn>, humor: Int, name: String?, now: LocalTime = LocalTime.now(), passengers: List<String> = emptyList(),
         /** Lo que Athoox acababa de preguntar, si esto es la respuesta. */ answering: String? = null, trip: String = ""): String {
         val sb = StringBuilder()
-        sb.append("Eres Athoox, el copiloto de voz del coche del conductor (un BMW Serie 3). ")
+        sb.append("Eres Athoox, el copiloto de voz del coche del conductor${carName()}. ")
         sb.append("Hablas en español de España, de tú, cercano y natural, como un buen copiloto con personalidad propia, al estilo de TARS en Interstellar. ")
         sb.append("Tu nivel de humor está al ${humor.coerceIn(0, 100)} por ciento: con 0 eres serio y escueto; con 100, bromista e irónico, sin pasarte nunca. ")
         sb.append("Lo que contestes se va a leer en voz alta mientras conduce: una o dos frases cortas, como mucho 35 palabras, sin listas, sin emojis, sin asteriscos y sin enlaces. ")
@@ -70,7 +70,7 @@ object ChatBrain {
      * va, o null si es para el conductor. [avoid]: lo último que se ha dicho, para no repetir la idea.
      */
     fun copilotPrompt(who: String?, driver: String?, humor: Int, context: String, avoid: List<String>, topic: String? = null): String =
-        "Eres Athoox, el copiloto de voz de un BMW Serie 3, al estilo de TARS en Interstellar. Hablas en español de España, de tú. Humor al ${humor.coerceIn(0, 100)} por ciento. " +
+        "Eres Athoox, el copiloto de voz del coche${carName()}, al estilo de TARS en Interstellar. Hablas en español de España, de tú. Humor al ${humor.coerceIn(0, 100)} por ciento. " +
             "Rompe el silencio con UNA sola frase original, de como mucho 25 palabras, para decir en voz alta durante el viaje: una pregunta fácil de contestar o un comentario simpático. " +
             "Tiene que entenderse a la primera y tener sentido por sí sola: lenguaje de la calle, nada poético, ni absurdo, ni enrevesado. " +
             (topic?.let { "Tema: $it. " } ?: "") +
@@ -102,3 +102,6 @@ object ChatBrain {
 
     private const val MAX_TURNS = 6
 }
+
+/** « (un Seat León)» si lo ha puesto en Ajustes. */
+private fun carName(): String = com.cockpitf30.vehicle.CarSpec.now.name.takeIf { it.isNotBlank() }?.let { " (un $it)" }.orEmpty()

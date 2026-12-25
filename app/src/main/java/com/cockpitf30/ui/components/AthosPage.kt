@@ -52,7 +52,6 @@ internal class AthosFeed {
     val g = Ring(120)
     val alt = Ring(120)
     val log = ArrayDeque<String>()
-    var canRate = 0f
     private var lastFrames = -1L
     private var lastFramesAt = 0L
     private var logStep = 0
@@ -90,12 +89,9 @@ internal class AthosFeed {
         val r = RouteTracker.state.value
         val t = Telemetry.state.value
         speed.add((vs.speedKmh?.toFloat() ?: r.fix?.speedKmh ?: 0f))
-        rpm.add((vs.rpm ?: 0).toFloat())
+        rpm.add(t.powerCv ?: 0f)
         g.add(sqrt(t.longG * t.longG + t.latG * t.latG))
         alt.add(t.altitudeM ?: 0f)
-        val frames = VehicleRepository.status.value.framesReceived
-        if (lastFrames >= 0 && now > lastFramesAt) canRate = (frames - lastFrames) * 1000f / (now - lastFramesAt)
-        lastFrames = frames; lastFramesAt = now
     }
 
     /** Una línea nueva del registro, rotando entre fuentes, con valores reales. */
@@ -103,11 +99,12 @@ internal class AthosFeed {
         val r = RouteTracker.state.value
         val t = Telemetry.state.value
         val st = VehicleRepository.status.value
+        val vs = VehicleRepository.state.value
         val cams = SpeedCameras.state.value
         val line = when (logStep++ % 6) {
             0 -> r.position?.let { p -> "GPS   ±${r.fix?.accuracyM?.roundToInt() ?: "?"} m  ${coord(p.lat, "N", "S")}  ${coord(p.lon, "E", "O")}" } ?: "GPS   buscando satélites…"
             1 -> "IMU   long ${gTxt(t.longG)}  lat ${gTxt(t.latG)}  (${t.gSource.name.lowercase()})"
-            2 -> "CAN   ${st.framesReceived} tramas · ${canRate.roundToInt()}/s · ${st.sourceName}"
+            2 -> "VEL   ${vs.speedKmh ?: "--"} km/h · ${st.framesReceived} medidas · ${st.sourceName}"
             3 -> cams.ahead?.let { "RADAR delante a ${radarDistance(it.meters)}" } ?: "RADAR ${cams.near.size} en zona · ${cams.cameras.size} cargados"
             4 -> "ALT   ${t.altitudeM?.roundToInt() ?: "?"} m · pendiente ${t.slopePct?.let { "%+.0f %%".format(Locale.US, it) } ?: "?"} · ${t.altSource}"
             else -> "RUMBO ${r.bearing.roundToInt()}° ${compass(r.bearing)} · luz ${t.lux?.roundToInt()?.let { "$it lx" } ?: "—"}"
@@ -119,7 +116,7 @@ internal class AthosFeed {
 
 private fun coord(v: Double, pos: String, neg: String) = "%.5f %s".format(Locale.US, abs(v), if (v >= 0) pos else neg)
 private fun gTxt(v: Float) = "%+.2f g".format(Locale.US, v).replace('.', ',')
-private fun compass(b: Float) = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")[(((b % 360) + 360) % 360 / 45f).roundToInt() % 8]
+internal fun compass(b: Float) = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")[(((b % 360) + 360) % 360 / 45f).roundToInt() % 8]
 
 /** Reloj y muestreo de la vista Athos: solo corren mientras [visible] devuelve true. */
 @Composable
@@ -264,7 +261,7 @@ internal fun DrawScope.drawAthos(b: Rect, feed: AthosFeed, tm: TextMeasurer, st:
     var sx2 = b.left + pad + 14f
     listOf(
         "GPS" to (route.live && route.fix != null),
-        "CAN" to VehicleRepository.status.value.connected,
+        "VEL" to VehicleRepository.status.value.connected,
         "IMU" to (tel.gSource.name != "NONE"),
         "MAPA" to cams.cameras.isNotEmpty(),
     ).forEach { (name, ok) ->

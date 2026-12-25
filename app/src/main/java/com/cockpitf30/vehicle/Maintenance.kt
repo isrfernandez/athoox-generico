@@ -16,8 +16,8 @@ enum class ServiceItem(
     val everyMonths: Int?,
     val hint: String,
 ) {
-    OIL("Aceite y filtro", "el cambio de aceite", 25_000, 24, "BMW Longlife recomienda 25.000 km o 2 años"),
-    FUEL_FILTER("Filtro de combustible", "el cambio del filtro de gasóleo", 60_000, 48, "En el diésel, normalmente cada 60.000 km o 4 años"),
+    OIL("Aceite y filtro", "el cambio de aceite", 15_000, 12, "Lo habitual: 15.000 km o 1 año; mira el libro de tu coche"),
+    FUEL_FILTER("Filtro de combustible", "el cambio del filtro de combustible", 60_000, 48, "En el diésel, normalmente cada 60.000 km o 4 años"),
     TYRES("Neumáticos", "la revisión de neumáticos", 10_000, 6, "Presión, desgaste y rotación; también cada 6 meses"),
     TYRE_REPLACE("Sustitución", "el cambio de neumáticos", 60_000, 60, "Normalmente 60.000 km o 5 años"),
     ITV("ITV", "la ITV", null, null, "Fecha de la próxima inspección"),

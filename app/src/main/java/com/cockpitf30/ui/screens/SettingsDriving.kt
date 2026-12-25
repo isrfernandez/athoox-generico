@@ -24,9 +24,10 @@ import com.cockpitf30.vehicle.trip.TripComputer
 internal fun DrivingSettings(onOpen: (Screen) -> Unit) {
     val ctx = LocalContext.current
     val settings = remember { AppSettings(ctx) }
+    CarSettings(ctx)
     SettingGroup("Copiloto") {
         var copilot by remember { mutableStateOf(settings.copilotEnabled) }
-        ToggleRow("Copiloto", "Con el coche en marcha te habla de vez en cuando contra la fatiga: descansos, autonomía, tiempo o destino.", copilot) {
+        ToggleRow("Copiloto", "Con el coche en marcha te habla de vez en cuando contra la fatiga: descansos, tiempo o destino.", copilot) {
             copilot = it; settings.copilotEnabled = it
         }
         var minutes by remember { mutableStateOf(settings.copilotMinutes) }
@@ -49,12 +50,12 @@ internal fun DrivingSettings(onOpen: (Screen) -> Unit) {
             com.cockpitf30.ui.components.Startup.replay.value++
         }
         var briefing by remember { mutableStateOf(settings.briefing) }
-        ToggleRow("Briefing al arrancar", "Saludo con el tiempo, los radares cercanos y la autonomía, si han pasado más de 45 minutos desde el anterior.", briefing) {
+        ToggleRow("Briefing al arrancar", "Saludo con el tiempo y los radares cercanos, si han pasado más de 45 minutos desde el anterior.", briefing) {
             briefing = it; settings.briefing = it
         }
         ActionRow("Escuchar el briefing", null, "Probar") { StartupBriefing.speak(ctx) }
         var summary by remember { mutableStateOf(settings.tripSummary) }
-        ToggleRow("Resumen al apagar el motor", "Km, tiempo, consumo y nota del viaje.", summary) {
+        ToggleRow("Resumen al llegar", "Km, tiempo, velocidad y nota del viaje: tras cuatro minutos parado o, si la radio se apaga antes, al volver a arrancar.", summary) {
             summary = it; settings.tripSummary = it
         }
         var noTrip by remember { mutableStateOf(false) }
@@ -99,41 +100,6 @@ internal fun DrivingSettings(onOpen: (Screen) -> Unit) {
             }
         }
     }
-    SettingGroup("Sonido deportivo") {
-        val es = com.cockpitf30.drive.EngineSound
-        var style by remember { mutableStateOf(settings.engineSound) }
-        ChoiceRow(
-            "Sonido del motor",
-            "Por los altavoces, sincronizado con las revoluciones, como el sonido activo de los deportivos: suena al acelerar y queda de fondo al ir constante. Eléctrico: un silbido que sube con la velocidad, solo al acelerar de bajas a medias vueltas. Leyenda: música de banda sonora que cambia de acorde con la velocidad y brilla al acelerar. Parado al ralentí, nada; la música sigue sonando.",
-            com.cockpitf30.drive.EngineSound.Style.entries.map { it.label }, style,
-        ) { style = it; settings.engineSound = it; es.reload() }
-        var level by remember { mutableStateOf(settings.engineSoundLevel) }
-        StepperRow("Intensidad", "Respecto al volumen de la radio.", "$level %",
-            onMinus = { level = (level - 10).coerceAtLeast(10); settings.engineSoundLevel = level; es.reload() },
-            onPlus = { level = (level + 10).coerceAtMost(100); settings.engineSoundLevel = level; es.reload() })
-        var pops by remember { mutableStateOf(settings.engineSoundPops) }
-        ToggleRow("Petardeo al soltar gas", "Algún petardeo del escape al cortar gas desde arriba.", pops, enabled = style != 0) {
-            pops = it; settings.engineSoundPops = it; es.reload()
-        }
-        ActionRow("Probar el sonido", "Dos acelerones de 7 s, aunque el coche esté parado.", "Probar") {
-            if (style == 0) { style = 1; settings.engineSound = 1 }
-            es.test()
-        }
-        var query by remember { mutableStateOf(settings.canQueryMs) }
-        val queries = listOf(100, 70, 50, 30)
-        // Se refresca al volver a la pantalla: basta para ver si la caja aguanta.
-        val measured = if (es.gapAvgMs > 0) "Llegan cada ${es.gapAvgMs} ms de media (la más lenta, ${es.gapMaxMs} ms)." else "Aún no han llegado rpm de la caja CAN."
-        ChoiceRow("Leer revoluciones cada", "Más rápido, mejor sincronía (y aguja más fluida) si la caja aguanta. $measured",
-            queries.map { "$it ms" }, queries.indexOf(query).coerceAtLeast(0)) {
-            query = queries[it]; settings.canQueryMs = query
-        }
-    }
-    SettingGroup("Cuadro") {
-        var shift by remember { mutableStateOf(settings.shiftIndicator) }
-        ToggleRow("Flecha de cambio de marcha", "Indica cuándo subir o bajar marcha para gastar menos. Se aplica al volver a abrir la pantalla.", shift) {
-            shift = it; settings.shiftIndicator = it
-        }
-    }
     SettingGroup("Mantenimiento") {
         ActionRow("Aceite, neumáticos e ITV", "Kilómetros del coche, intervalos y fechas de revisión.", "Abrir ›") { onOpen(Screen.MAINTENANCE) }
     }
@@ -164,7 +130,8 @@ internal fun AlertSettings() {
         ) { RouteAlerts.test(scope) }
     }
     SettingGroup("Qué avisar") {
-        AlertCategory.entries.forEach { c ->
+        // Sin saber el combustible que queda no hay aviso de repostar.
+        AlertCategory.entries.filter { it != AlertCategory.FUEL }.forEach { c ->
             ToggleRow(c.label, alertHint(c), c in cats, enabled = on) { v ->
                 cats = if (v) cats + c else cats - c
                 settings.setAlertCategory(c, v)
@@ -203,7 +170,6 @@ internal fun RadioSettings(onOpen: (Screen) -> Unit) {
         var duckNav by remember { mutableStateOf(settings.radioDuckNav) }
         ToggleRow("Bajar la radio con las indicaciones de Google Maps", "Baja la radio por Internet mientras Maps da una indicación.", duckNav) {
             duckNav = it; settings.radioDuckNav = it
-            if (it) Thread({ com.cockpitf30.radio.NavDuck.claim(ctx) }, "navegador-radio").start()
         }
         ActionRow("Emisoras y favoritas", null, "Abrir Radio ›") { onOpen(Screen.RADIO) }
     }
@@ -228,7 +194,7 @@ internal fun MapsSettings() {
         var mini by remember { mutableStateOf(settings.miniCockpit) }
         ToggleRow(
             "Mini cockpit flotante",
-            "Barra con velocidad, marcha, rpm, autonomía, radares y el asistente encima de Maps y de otras apps. Se arrastra a donde moleste menos; tocar la velocidad la pliega.",
+            "Barra con velocidad, gasolinera, radares y el asistente encima de Maps y de otras apps. Se arrastra a donde moleste menos; tocar la velocidad la pliega.",
             mini && canOverlay,
         ) {
             mini = it; settings.miniCockpit = it
@@ -273,5 +239,26 @@ internal fun MapsSettings() {
             "Pide a Android abrir Maps en la otra mitad de la pantalla. Si la radio no tiene pantalla dividida, Maps se abre como siempre (y queda el mini cockpit).",
             split,
         ) { split = it; settings.splitScreenMaps = it }
+    }
+}
+
+/** Los datos con los que se calcula la potencia y se rotula el marcador. */
+@Composable
+private fun CarSettings(ctx: android.content.Context) {
+    val spec by com.cockpitf30.vehicle.CarSpec.current.collectAsStateWithLifecycle()
+    fun save(s: com.cockpitf30.vehicle.CarSpec) = com.cockpitf30.vehicle.CarSpec.save(ctx, s)
+    SettingGroup("Tu coche") {
+        Hint("Sin conexión con el coche, la velocidad sale del GPS y la potencia se calcula con la aceleración, la pendiente y estos datos. Es una estimación: cuanto más se parezcan a tu coche, mejor sale.")
+        var naming by remember { mutableStateOf(false) }
+        ActionRow("Marca y modelo", spec.name.ifBlank { "Sin poner. Athoox lo usa al hablar de tu coche." }, if (spec.name.isBlank()) "Poner" else "Cambiar") { naming = true }
+        if (naming) TextDialog("Marca y modelo", spec.name, onDismiss = { naming = false }) { v -> save(spec.copy(name = v)); naming = false; null }
+        StepperRow("Peso en vacío", "El de la ficha técnica (casilla G). Se le suman 100 kg de quien conduce y el combustible.", "${spec.weightKg} kg",
+            onMinus = { save(spec.copy(weightKg = spec.weightKg - 25)) }, onPlus = { save(spec.copy(weightKg = spec.weightKg + 25)) })
+        StepperRow("Potencia máxima", "Fija la escala del marcador de la derecha.", "${spec.powerCv} CV",
+            onMinus = { save(spec.copy(powerCv = spec.powerCv - 5)) }, onPlus = { save(spec.copy(powerCv = spec.powerCv + 5)) })
+        ChoiceRow("Carrocería", "Cuenta para la resistencia del aire.", com.cockpitf30.vehicle.BodyType.entries.map { it.label }, spec.body.ordinal) {
+            save(spec.copy(body = com.cockpitf30.vehicle.BodyType.entries[it]))
+        }
+        ChoiceRow("Potencia en", null, listOf("CV", "kW"), if (spec.kw) 1 else 0) { save(spec.copy(kw = it == 1)) }
     }
 }

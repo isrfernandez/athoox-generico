@@ -47,7 +47,6 @@ object LinesExtra {
         "La rotonda es como la vida: das vueltas y vueltas hasta que encuentras tu salida.",
         "Mi coche tiene un sistema de seguridad infalible: está tan sucio que nadie quiere tocarlo.",
         "¿Por qué el coche no quiso jugar al póker? Porque siempre le tocaban los ases del volante.",
-        "¿Qué hace un BMW en la playa? Tomar el sol con la capota bajada. Bueno, el mío no tiene capota. Toma el sol igual.",
         "Hay dos tipos de conductores: los que ponen el intermitente y los que creen que el resto adivina el pensamiento.",
         // Robots y tecnología
         "¿Qué le dice un byte a otro? ¿Nos vemos en el bus?",
@@ -155,15 +154,6 @@ object LinesExtra {
         "El kilómetro cero de las carreteras radiales españolas está en la Puerta del Sol de Madrid, marcado con una placa en el suelo.",
         "Las carreteras nacionales radiales de España van numeradas en el sentido de las agujas del reloj: la uno va hacia Irún y la seis hacia Galicia.",
         // BMW
-        "El primer coche de BMW fue el Dixi, un modelo con licencia de Austin, fabricado desde mil novecientos veintiocho.",
-        "La sede de BMW en Múnich tiene forma de cuatro cilindros de un motor. Se inauguró en mil novecientos setenta y tres.",
-        "La letra M de los BMW deportivos viene de Motorsport, la división de competición creada en mil novecientos setenta y dos.",
-        "Los colores de BMW M, azul claro, azul oscuro y rojo, vienen de una colaboración con una marca de petróleo en los setenta.",
-        "El BMW Isetta, el coche burbuja de los cincuenta, tenía la puerta en el morro. Ayudó a salvar a la marca de la quiebra.",
-        "BMW fabrica también motos desde mil novecientos veintitrés. La primera fue la R treinta y dos, con motor bóxer.",
-        "BMW es dueña de Mini y de Rolls Royce desde finales de los años noventa y principios de los dos mil.",
-        "El reparto de pesos cincuenta y cincuenta entre ejes es una obsesión de BMW: mejora el equilibrio en curva.",
-        "El iDrive, la ruleta del salpicadero, apareció por primera vez en el BMW Serie siete de dos mil uno. Al principio a nadie le gustaba.",
         // Ciencia y naturaleza
         "La luz del Sol tarda unos ocho minutos y veinte segundos en llegar a la Tierra.",
         "Un rayo puede calentar el aire a unos treinta mil grados, cinco veces más que la superficie del Sol.",
@@ -289,7 +279,7 @@ object LinesExtra {
         Riddle("Adivinanza: tengo un ojo y no veo, me meten hilo y no me quejo. ¿Qué soy?", "la aguja", listOf("aguja")),
         Riddle("Adivinanza: en el agua nací, en el agua me crié, y si me echan al agua, en el agua moriré. ¿Qué soy?", "la sal", listOf("sal")),
         Riddle("Adivinanza: tengo cuatro patas y no puedo andar, tengo cabecera y no sé pensar. ¿Qué soy?", "la cama", listOf("cama")),
-        Riddle("Adivinanza: me llenan de gasóleo y te llevo a donde quieras, aunque a veces me quejo en las cuestas. ¿Qué soy?", "el coche", listOf("coche", "bmw", "auto", "motor")),
+        Riddle("Adivinanza: me llenan de gasóleo y te llevo a donde quieras, aunque a veces me quejo en las cuestas. ¿Qué soy?", "el coche", listOf("coche", "auto", "motor")),
         Riddle("Adivinanza: soy redondo y negro, y sin mí este coche no va ni a la esquina. ¿Qué soy?", "el neumático", listOf("rueda", "neumatico", "llanta")),
         Riddle("Adivinanza: ¿qué es lo que se tira cuando se necesita y se recoge cuando no?", "el ancla", listOf("ancla")),
         Riddle("Adivinanza: ¿qué tiene ciudades sin casas, ríos sin agua y bosques sin árboles?", "un mapa", listOf("mapa", "navegador", "gps")),
@@ -336,14 +326,14 @@ object LinesExtra {
         ),
         "rivals" to listOf(
             "Ellos saben más cosas. Yo sé dónde están los radares y cuánto gasoil te queda. Tú decides qué es más útil a ciento veinte.",
-            "No hablo mal de la competencia. Bueno, un poco: ninguno de ellos ha visto nunca un F30 por dentro.",
+            "No hablo mal de la competencia. Bueno, un poco: ninguno de ellos ha visto tu coche por dentro.",
             "Son buenos en lo suyo. Pero ninguno se sienta contigo en el coche todos los días.",
             "Me llevo bien con todos. Sobre todo cuando no están.",
             "Ellos viven en la nube. Yo vivo aquí, entre el volante y la guantera. Es más acogedor.",
             "Si quieres, les pregunto algo de tu parte. Di: pregunta a Google, y lo que sea.",
         ),
         "weather.chat" to listOf(
-            "Ya lo veo. Por suerte, el climatizador de un BMW no se queja.",
+            "Ya lo veo. Por suerte, el climatizador no se queja.",
             "Lo noto en los sensores. Bueno, lo noto porque tú lo dices, pero queda mejor así.",
             "El tiempo es como el tráfico: hay que aceptarlo y poner buena música.",
             "Si quieres te digo la previsión. Di: qué tiempo va a hacer.",
@@ -446,7 +436,7 @@ object LinesExtra {
         ),
         "creator" to listOf(
             "Me hizo alguien con mucha paciencia y muchas versiones. Ya vamos por la cero punto nueve y pico.", "Me programó tu conductor favorito. Es decir, puede que tú.",
-            "Mi creador quiere estar en el anonimato. Pero sé que conduce un BMW.", "Nací en un ordenador, crecí en la nube y ahora vivo en tu coche.",
+            "Mi creador quiere estar en el anonimato. Pero sé que le gusta conducir.", "Nací en un ordenador, crecí en la nube y ahora vivo en tu coche.",
         ),
         "where" to listOf(
             "Vivo en la radio de tu coche. Pequeña, pero con vistas.", "Estoy aquí, en la pantalla. Siempre a tu lado, literalmente.",
@@ -462,7 +452,7 @@ object LinesExtra {
             "Mi comida favorita: los voltios. Bien fresquitos.", "Mi película favorita tiene un robot que se llama TARS. Por razones obvias.",
         ),
         "car" to listOf(
-            "Me encanta. Un Serie tres con motor diésel: elegante y con buena autonomía. Gran elección.", "Tu coche es estupendo. Y ahora conmigo, más todavía.",
+            "Me encanta. Tiene carácter y buena compañía. Gran elección.", "Tu coche es estupendo. Y ahora conmigo, más todavía.",
             "Es el mejor coche del mundo. No lo digo porque viva dentro, lo digo porque es verdad.", "Me gusta mucho. Aunque los intermitentes podrías usarlos un poco más.",
         ),
         "driving" to listOf(

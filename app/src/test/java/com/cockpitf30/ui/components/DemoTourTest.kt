@@ -23,9 +23,8 @@ class DemoTourTest {
     @Test
     fun everyScreenAndSettingsSectionIsShown() {
         val screens = DemoTour.steps.map { it.screen }.toSet()
-        // Vehículo abre el iDrive original: no es una pantalla de la app.
         // CARDS es el Inicio partido del diseño de pantalla completa: la demo ya enseña el Inicio.
-        Screen.entries.filter { it != Screen.VEHICLE && it != Screen.CARDS }.forEach { assertTrue("falta $it", it in screens) }
+        Screen.entries.filter { it != Screen.CARDS }.forEach { assertTrue("falta $it", it in screens) }
         val sections = DemoTour.steps.mapNotNull { it.section }.toSet()
         assertEquals(SettingsSection.entries.toSet(), sections)
         // Las tres vistas del centro del cuadro.
@@ -40,7 +39,7 @@ class DemoTourTest {
 
     @Test
     fun demoQuestionsAreUnderstood() {
-        assertEquals(Command.Info(InfoTopic.RANGE), VoiceCommands.parse(DemoTour.ASK_RANGE))
+        assertEquals(Command.Info(InfoTopic.SPEED), VoiceCommands.parse(DemoTour.ASK_SPEED))
         assertEquals(Command.Info(InfoTopic.FUEL_NEAR), VoiceCommands.parse(DemoTour.ASK_FUEL))
         assertEquals(Command.Chat("fact"), VoiceCommands.parse(DemoTour.ASK_CHAT))
         assertTrue(VoiceCommands.parse(DemoTour.ASK_EAT) is Command.Stays)

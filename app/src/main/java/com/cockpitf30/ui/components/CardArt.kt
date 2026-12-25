@@ -1,7 +1,6 @@
 package com.cockpitf30.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,9 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.cockpitf30.R
 import kotlin.math.sin
 
 /** Colores de cada función: el degradado de fondo y el del glifo. */
@@ -40,7 +37,6 @@ enum class CardTheme(val from: Color, val to: Color) {
     NAV(Color(0xFF00C9A7), Color(0xFF29B6F6)),
     TRIP(Color(0xFF1C69D8), Color(0xFF4FA3FF)),
     WEATHER(Color(0xFF0E7CC2), Color(0xFF7FD3FF)),
-    VEHICLE(Color(0xFF5B7FAE), Color(0xFFC9D6E8)),
     PHONE(Color(0xFF1DB954), Color(0xFF7CF29C)),
     DIAG(Color(0xFFFF8F00), Color(0xFFFFD54F)),
     FUEL(Color(0xFFE8473B), Color(0xFFFFA36B)),
@@ -74,7 +70,7 @@ fun DrawScope.glassBackground(theme: CardTheme) {
 @Composable
 fun BoxScope.CardArt(theme: CardTheme) {
     // iDrive Lux: glifo de línea en anillos en lugar de las esferas 3D (el coche sigue siendo foto).
-    if (com.cockpitf30.ui.theme.DriveModes.idriveStyle && theme != CardTheme.VEHICLE) { LuxCardArt(theme); return }
+    if (com.cockpitf30.ui.theme.DriveModes.idriveStyle) { LuxCardArt(theme); return }
     when (theme) {
         CardTheme.MUSIC -> Box(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 18.dp).size(width = 230.dp, height = 150.dp)) {
             Canvas(Modifier.fillMaxSize()) { equalizer(theme) }
@@ -93,18 +89,6 @@ fun BoxScope.CardArt(theme: CardTheme) {
             Canvas(Modifier.fillMaxSize()) { pulse(theme) }
             GlassBadge(theme, Modifier.align(Alignment.Center).size(110.dp)) { GradientIcon(Icons.Filled.Build, theme, 50) }
         }
-        CardTheme.VEHICLE -> Image(
-            com.cockpitf30.ui.components.cachedPainter(R.drawable.car_rear_scene), null,
-            Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(width = 300.dp, height = 150.dp)
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithContent {
-                    drawContent()
-                    // Funde los bordes de la foto con la tarjeta.
-                    drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black, Color.Black, Color.Transparent)), blendMode = BlendMode.DstIn)
-                    drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Black, Color.Transparent)), blendMode = BlendMode.DstIn)
-                },
-            contentScale = ContentScale.Crop,
-        )
         CardTheme.TRIP -> Box(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp).size(width = 240.dp, height = 120.dp)) {
             Canvas(Modifier.fillMaxSize()) { lineChart(theme) }
         }

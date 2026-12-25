@@ -74,7 +74,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.cockpitf30.ui.screens.openMaps
-import com.cockpitf30.ui.screens.openOriginalBmw
 import com.cockpitf30.ui.screens.openMusic
 import com.cockpitf30.ui.theme.Cockpit
 import com.cockpitf30.ui.theme.CockpitTheme
@@ -128,7 +127,6 @@ class MainActivity : ComponentActivity() {
                 })
             }
         }
-        Thread({ runCatching { com.cockpitf30.system.PanelTuning.undoOldFactoryTuning(applicationContext) } }, "panel").start()
 
         // El motor de voz arranca ya, mientras se ve la imagen: el briefing sonará sin esperar.
         VoiceAssistant.warmUp(this)
@@ -377,14 +375,13 @@ private fun CockpitRoot(navActions: SharedFlow<NavAction>) {
     }
     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
 
-    // Modo Night automático: cada 5 s se mira si está oscuro (faros, sensor de luz o el sol).
+    // Modo Night automático: cada 5 s se mira si está oscuro (sensor de luz o el sol).
     LaunchedEffect(Unit) {
         while (true) {
-            val lights = com.cockpitf30.vehicle.source.RadioCarData.values.value["state.main.headlight_state"]?.toIntOrNull()?.let { it != 0 }
             val pos = RouteTracker.state.value.position?.takeIf { RouteTracker.state.value.live }
             val here = pos ?: WeatherRepository.lastKnownLocation(ctx)?.let { com.cockpitf30.nav.GeoPoint(it.latitude, it.longitude) }
             com.cockpitf30.ui.theme.NightDetector.update(
-                lights, com.cockpitf30.vehicle.telemetry.Telemetry.state.value.lux, here?.lat, here?.lon,
+                null, com.cockpitf30.vehicle.telemetry.Telemetry.state.value.lux, here?.lat, here?.lon,
                 useHeadlights = com.cockpitf30.ui.theme.DriveModes.nightWithHeadlights,
             )
             delay(5000)
@@ -446,9 +443,7 @@ private fun CockpitRoot(navActions: SharedFlow<NavAction>) {
     }
 
     // Las órdenes de voz abren pantallas como los botones.
-    // Vehículo abre el iDrive original del coche (la caja CAN no da puertas ni presiones):
-    // allí está «Estado del vehículo» con las ruedas y su presión.
-    val go: (Screen) -> Unit = { if (it == Screen.VEHICLE) openOriginalBmw(ctx) else screen = it }
+    val go: (Screen) -> Unit = { screen = it }
     // Modo demo: recorre las pantallas solo; atrás lo detiene.
     DisposableEffect(Unit) {
         val nav: (Screen) -> Unit = { screen = it }
@@ -525,7 +520,7 @@ private fun CockpitRoot(navActions: SharedFlow<NavAction>) {
             label = "screen",
         ) { current ->
             when (current) {
-                Screen.HOME, Screen.VEHICLE -> HomeScreen(
+                Screen.HOME -> HomeScreen(
                     onOpen = go,
                     part = if (com.cockpitf30.ui.theme.DriveModes.fullScreen) com.cockpitf30.ui.screens.HomePart.CLUSTER else com.cockpitf30.ui.screens.HomePart.CLASSIC,
                 )

@@ -11,12 +11,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.cockpitf30"
+        applicationId = "com.athoox.auto"
         // Las unidades TopWay/ZQ suelen venir con Android 10–13.
         minSdk = 26
         targetSdk = 34
-        versionCode = 268
-        versionName = "1.0.130"
+        versionCode = 1
+        versionName = "0.1.0"
         // Vosk trae su librería nativa para cada arquitectura (~9 MB cada una): la radio y la tablet
         // son ARM. La de x86_64 (emulador del PC) solo va en la de depuración (ver buildTypes).
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

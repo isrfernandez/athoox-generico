@@ -7,12 +7,12 @@ import com.cockpitf30.ui.screens.SettingsSection
 
 /** Un ajuste que se puede cambiar por voz. */
 enum class VoiceSetting(val label: String) {
-    BRIGHTNESS("el brillo"), NIGHT_BRIGHTNESS("el brillo con luces"), CONTRAST("el contraste"), COLOR("el color"),
+    BRIGHTNESS("el brillo"), CONTRAST("el contraste"), COLOR("el color"),
     VOICE_RATE("la velocidad de mi voz"), VOICE_PITCH("el tono de mi voz"), VOICE_VOLUME("el volumen de mi voz"),
     BARGE_IN("que me interrumpas hablando"), FOLLOW_UP("la conversación seguida"), SPEAKS("las respuestas en voz alta"),
     ROBOT_VOICE("la voz de robot"), BRIEFING("el resumen al arrancar"), TRIP_SUMMARY("el resumen al terminar el viaje"),
     AMBIENT("la luz ambiente"), MINI_COCKPIT("el mini cockpit"), START_SOUND("el sonido de arranque"),
-    SHIFT("el indicador de cambio de marcha"), LISTEN_OUTSIDE("escucharte con Maps delante"), DUCK_RADIO("bajar la radio cuando hablo"),
+    LISTEN_OUTSIDE("escucharte con Maps delante"), DUCK_RADIO("bajar la radio cuando hablo"),
 }
 
 enum class SettingOp { ON, OFF, UP, DOWN, SET, QUERY }
@@ -65,8 +65,7 @@ object VoiceSettings {
 
         // Brillo (el de la radio) y brillo con luces.
         if (h("brillo")) {
-            return if (h("con luces", "con las luces", "de noche", "nocturno", "por la noche")) level(VoiceSetting.NIGHT_BRIGHTNESS, "brillo")
-            else level(VoiceSetting.BRIGHTNESS, "brillo")
+            return level(VoiceSetting.BRIGHTNESS, "brillo")
         }
         if (h("pantalla") && h("mas clara", "mas oscura", "mas luminosa", "mas brillante")) {
             return Command.Setting(VoiceSetting.BRIGHTNESS, if (h("mas oscura")) SettingOp.DOWN else SettingOp.UP)
@@ -103,7 +102,6 @@ object VoiceSettings {
         if (h("luz ambiente", "luz ambiental", "luces ambiente", "luz de ambiente")) return toggle(VoiceSetting.AMBIENT)
         if (h("mini cockpit", "minicockpit", "mini cokpit", "cockpit flotante", "barra flotante")) return toggle(VoiceSetting.MINI_COCKPIT)
         if (h("sonido de arranque", "sonido de inicio", "sonido al arrancar", "musica de inicio")) return toggle(VoiceSetting.START_SOUND)
-        if (h("indicador de cambio", "aviso de cambio de marcha", "aviso de cambio", "indicador de marcha")) return toggle(VoiceSetting.SHIFT)
         if (h("escuchame con maps", "escuchar con maps", "escucha con maps", "escuchar fuera de la app", "escucha fuera de la app", "escucharme fuera")) return toggle(VoiceSetting.LISTEN_OUTSIDE)
         if (h("baja la radio cuando hables", "bajar la radio cuando hablas", "bajes la radio cuando hables", "atenuar la radio", "atenua la radio")) return toggle(VoiceSetting.DUCK_RADIO)
         return null
@@ -137,12 +135,6 @@ object VoiceSettings {
                 }
                 val v = step(cur ?: 50, 15, 10, 100, c.value?.coerceIn(10, 100))
                 if (PanelTuning.setBrightness(ctx, v)) "Brillo al $v por ciento." else "La radio no me deja cambiar el brillo."
-            }
-            VoiceSetting.NIGHT_BRIGHTNESS -> {
-                val cur = PanelTuning.nightLevel(ctx) ?: return "Esta radio no me deja tocar el brillo con luces."
-                if (c.op == SettingOp.QUERY) return "Con las luces puestas, el brillo está a $cur."
-                val v = step(cur, 10, 5, 100, c.value)
-                if (PanelTuning.setNightLevel(ctx, v)) "Brillo con luces a $v." else "La radio no ha aceptado el cambio."
             }
             VoiceSetting.CONTRAST -> {
                 val cur = PanelTuning.look.value.contrast
@@ -189,7 +181,6 @@ object VoiceSettings {
                 if (it && !com.cockpitf30.overlay.MiniCockpit.canShow(ctx)) com.cockpitf30.overlay.MiniCockpit.requestPermission(ctx)
             })
             VoiceSetting.START_SOUND -> flag(st.startSound, { st.startSound = it })
-            VoiceSetting.SHIFT -> flag(st.shiftIndicator, { st.shiftIndicator = it })
             VoiceSetting.LISTEN_OUTSIDE -> flag(st.listenOutsideApp, { st.listenOutsideApp = it; com.cockpitf30.service.VehicleService.start(ctx) })
             VoiceSetting.DUCK_RADIO -> flag(st.radioDuckAssistant, { st.radioDuckAssistant = it })
         }

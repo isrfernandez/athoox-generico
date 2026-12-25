@@ -78,7 +78,7 @@ object LinesConv {
         ),
         "car" to listOf(
             "Este Serie Tres es noble: un diésel que tira fino y aguanta lo que le eches. Buen gusto.",
-            "El F30 envejece como el buen vino. Y tú lo cuidas, que es lo que importa.",
+            "Tu coche envejece como el buen vino. Y tú lo cuidas, que es lo que importa.",
         ),
         "favorite" to listOf(
             "Mi momento favorito es el arranque: cuando dices hola y empezamos el viaje.",

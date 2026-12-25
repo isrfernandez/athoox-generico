@@ -6,6 +6,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -206,9 +208,31 @@ fun CockpitOverlayTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Lienzo de diseño: toda la interfaz está pensada para 1920x720 dp (la ZQ9109 a 160 dpi). */
+/** Lienzo de diseño mínimo: la interfaz nació para 1920x720 dp (8:3) y ninguna medida baja de ahí. */
 const val DESIGN_WIDTH_DP = 1920f
 const val DESIGN_HEIGHT_DP = 720f
+
+/**
+ * Lienzo de esta pantalla, en dp. Siempre caben al menos 1920x720: lo que sobre por la proporción de la
+ * radio (16:9, 1024x600, 16:10…) se da a la interfaz en vez de dejarlo en bandas.
+ */
+object DesignCanvas {
+    /** Más cuadrada que esto (o vertical) no: el resto sí queda en bandas. */
+    const val MIN_RATIO = 1.5f
+    var widthDp by androidx.compose.runtime.mutableFloatStateOf(DESIGN_WIDTH_DP)
+        private set
+    var heightDp by androidx.compose.runtime.mutableFloatStateOf(DESIGN_HEIGHT_DP)
+        private set
+
+    /** Densidad y lienzo (ancho, alto) para una pantalla de [w]x[h] px. */
+    fun fit(w: Float, h: Float): Triple<Float, Float, Float> {
+        val usableH = minOf(h, w / MIN_RATIO)
+        val density = minOf(w / DESIGN_WIDTH_DP, usableH / DESIGN_HEIGHT_DP)
+        return Triple(density, w / density, usableH / density)
+    }
+
+    internal fun apply(w: Float, h: Float) { widthDp = w; heightDp = h }
+}
 
 /** Densidad aplicada por [DesignScale], para mostrarla en Diagnóstico. */
 var appliedDesignDensity: Float = 0f
@@ -222,9 +246,8 @@ var appliedBandsPx: Pair<Int, Int> = 0 to 0
  * Escala la interfaz para que la pantalla real equivalga siempre al lienzo de diseño, sea cual sea
  * la densidad o el tamaño de letra que traiga la radio (algunas usan 240 dpi y todo se salía).
  *
- * El lienzo mide siempre exactamente 1920x720 dp y se centra: en pantallas con otra proporción
- * (móvil 2772x1280, tablet 16:10) quedan bandas del color de fondo en lugar de estirar la
- * interfaz, así todo se ve con las mismas proporciones que en la radio.
+ * El lienzo tiene la proporción de la pantalla ([DesignCanvas]): nada se estira, el espacio de más se
+ * reparte (el cuadro crece y las listas enseñan más).
  */
 @Composable
 private fun DesignScale(content: @Composable () -> Unit) {
@@ -238,14 +261,15 @@ private fun DesignScale(content: @Composable () -> Unit) {
             content()
             return@BoxWithConstraints
         }
-        val density = minOf(w / DESIGN_WIDTH_DP, h / DESIGN_HEIGHT_DP)
+        val (density, cw, ch) = DesignCanvas.fit(w, h)
+        androidx.compose.runtime.SideEffect { DesignCanvas.apply(cw, ch) }
         appliedDesignDensity = density
-        appliedBandsPx = ((w - DESIGN_WIDTH_DP * density) / 2f).toInt() to
-            ((h - DESIGN_HEIGHT_DP * density) / 2f).toInt()
+        appliedBandsPx = ((w - cw * density) / 2f).toInt() to
+            ((h - ch * density) / 2f).toInt()
         // fontScale: el tamaño de letra de Ajustes agranda todos los textos sin mover el resto.
         CompositionLocalProvider(LocalDensity provides Density(density, fontScale = DriveModes.textSize.scale)) {
             NoFullscreenKeyboard {
-                Box(Modifier.size(DESIGN_WIDTH_DP.dp, DESIGN_HEIGHT_DP.dp).clipToBounds()) { content() }
+                Box(Modifier.size(cw.dp, ch.dp).clipToBounds()) { content() }
             }
         }
     }

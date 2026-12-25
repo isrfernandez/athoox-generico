@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "CockpitF30"
+rootProject.name = "AthooxAuto"
 include(":app")

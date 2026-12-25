@@ -124,7 +124,7 @@ object Profiles {
         val (all, cur) = ensure(p)
         if (id == cur || all.none { it.id == id } || all.first { it.id == id }.capi) return false
         p.edit().remove(KEY_DATA + id).apply()
-        VoicePrint.forget(ctx, id); DriverId.setWifi(ctx, id, null); CarKey.forget(ctx, id)
+        VoicePrint.forget(ctx, id); DriverId.setWifi(ctx, id, null)
         save(p, all.filter { it.id != id }, cur)
         return true
     }

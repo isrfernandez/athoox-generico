@@ -198,7 +198,7 @@ internal class Overlay(val value: TextStyle, val unit: TextStyle, val caption: T
 internal class CarScene(val home: ImageBitmap, val triangles: ImageBitmap)
 
 internal fun DrawScope.drawPanel(
-    g: GeoPx, scene: CarScene, rangeKm: Int?, service: ServiceMark?, tm: TextMeasurer, st: Overlay,
+    g: GeoPx, scene: CarScene, altitudeM: Int?, service: ServiceMark?, tm: TextMeasurer, st: Overlay,
     page: Float, map: MapFrame, mapText: MapText, focused: Boolean,
 ) {
     val inset = g.band + g.dp(PANEL_GAP)
@@ -215,7 +215,7 @@ internal fun DrawScope.drawPanel(
         // Página del mapa, entrando por la derecha.
         if (page > 0f) translate(left = (1f - page) * pw) { clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) { drawMap(bounds, map, tm, mapText) } }
         // El coche sale hacia la derecha cuando entra la vista Athos (que pinta su propia capa).
-        if (page < 1f && page > -1f) translate(left = -page * pw) { clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) { drawCar(g, scene, rangeKm, service, tm, st, bounds) } }
+        if (page < 1f && page > -1f) translate(left = -page * pw) { clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) { drawCar(g, scene, altitudeM, service, tm, st, bounds) } }
     }
     // Sport y Night tiñen la escena (coche y mapa) del color del modo, manteniendo luces y sombras.
     DriveModes.palette.tint?.let { tint ->

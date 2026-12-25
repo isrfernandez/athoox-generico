@@ -12,6 +12,7 @@ import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
 import com.cockpitf30.vehicle.VehicleRepository
+import com.cockpitf30.vehicle.source.GpsSpeed
 import com.cockpitf30.vehicle.telemetry.TelemetryMath.V3
 import com.cockpitf30.weather.WeatherRepository
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +37,7 @@ import kotlin.math.max
 data class AltPoint(val km: Float, val altM: Float)
 
 /** De dónde salen las fuerzas G. */
-enum class GSource(val label: String) { SENSOR("Acelerómetro"), GPS("Velocidad CAN + rumbo GPS"), NONE("Sin datos") }
+enum class GSource(val label: String) { SENSOR("Acelerómetro"), GPS("Velocidad y rumbo del GPS"), NONE("Sin datos") }
 
 data class TelemetryState(
     /** Fuerza G longitudinal: + acelerando, − frenando. */
@@ -255,7 +256,8 @@ object Telemetry {
     private fun tick() {
         val now = SystemClock.elapsedRealtime()
         val car = VehicleRepository.state.value
-        val vKmh = car.speedKmh?.toFloat() ?: gpsSpeed?.let { it * 3.6f }
+        // Con decimales y sin saltos si viene del GPS; en la demo (u otra fuente), la que dé.
+        val vKmh = GpsSpeed.kmh ?: car.speedKmh?.toFloat()
         val v = vKmh?.div(3.6f)
         val t = (now - startAt) / 1000f
         // Cronómetro de aceleración (0–100, 60–120, 0–400 m).
@@ -270,13 +272,13 @@ object Telemetry {
                 speedN--
             }
             speedT[speedN] = t; speedV[speedN] = v; speedN++
-            aSpeed = TelemetryMath.slope(speedT, speedV, speedN)
+            aSpeed = GpsSpeed.accel ?: TelemetryMath.slope(speedT, speedV, speedN)
             meters += v * TICK_MS / 1000f
         } else speedN = 0
 
         // Gravedad: si el coche lleva 3 s parado, la lectura del acelerómetro es la referencia.
         val a = acc
-        if (a != null && (vKmh ?: 0f) < 0.5f) {
+        if (a != null && vKmh != null && vKmh < 0.5f) {
             if (stillSince == 0L) stillSince = now
             if (now - stillSince > 3000) {
                 val g = gravity
@@ -289,9 +291,12 @@ object Telemetry {
         // Sin rumbo nuevo en 2,5 s (túnel, parado) la curva se va apagando.
         if (now - lastBearingAt > 2500) yawRate *= 0.8f
         val sensorOk = a != null && ref != null && accVaries && now - accAt < 1000 && a.let { sqrt(it.x * it.x + it.y * it.y + it.z * it.z) } in 6f..13.5f
+        // El acelerómetro solo vale si sus ejes son los del coche: se compara con el GPS ([SpeedFusion]) y
+        // hasta que cuadra no se usa. En una radio montada de otra forma mediría cualquier cosa.
+        if (sensorOk) GpsSpeed.imu(TelemetryMath.gForces(a!!, ref!!).first * TelemetryMath.G)
         val (rawLong, rawLat, source) = when {
-            sensorOk -> TelemetryMath.gForces(a!!, ref!!).let { Triple(it.first, it.second, GSource.SENSOR) }
-            // Sin acelerómetro: longitudinal por la velocidad de la caja CAN (10 por segundo) y
+            sensorOk && GpsSpeed.imuTrusted -> TelemetryMath.gForces(a!!, ref!!).let { Triple(it.first, it.second, GSource.SENSOR) }
+            // Sin acelerómetro: longitudinal por la velocidad del GPS y
             // lateral = velocidad × giro del rumbo GPS (centrípeta v·ω).
             v != null -> Triple((aSpeed ?: 0f) / TelemetryMath.G, if (v > 3f) v * yawRate / TelemetryMath.G else 0f, GSource.GPS)
             else -> Triple(0f, 0f, GSource.NONE)
@@ -330,7 +335,7 @@ object Telemetry {
             val p = if (v < 1.5f) 0f else TelemetryMath.enginePowerW(v, aSpeed, (slopePct ?: 0f) / 100f).coerceAtLeast(0f)
             // Filtro corto: la potencia responde en ~0,2 s al pisar o soltar.
             powerF += (p - powerF) * 0.55f
-            cv = (powerF / TelemetryMath.W_PER_CV).coerceIn(0f, 300f)
+            cv = (powerF / TelemetryMath.W_PER_CV).coerceIn(0f, com.cockpitf30.vehicle.CarSpec.now.powerCv * 1.3f)
             nm = (TelemetryMath.torqueNm(powerF, car.rpm) ?: 0f).coerceIn(0f, 600f)
         }
 

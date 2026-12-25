@@ -27,8 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -350,7 +348,7 @@ private fun ranges(item: ServiceItem) = when (item) {
 /** Ventana de plazos: para cada tarea, un slider de km y otro de tiempo, y «Borrar registro». */
 @Composable
 private fun PlazoDialog(item: ServiceItem, settings: AppSettings, onDismiss: () -> Unit, onChange: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) { PlazoContent(item, settings, onDismiss, onChange) }
+    ScaledDialog(onDismiss, scale = 2f) { PlazoContent(item, settings, onDismiss, onChange) }
 }
 
 @Composable
@@ -424,7 +422,7 @@ private fun LastDoneEditor(item: ServiceItem, settings: AppSettings, onChange: (
         MiniStep("−1.000", compact = true) { save(k = (km ?: 0) - 1_000) }
         MiniStep("+1.000", compact = true) { save(k = (km ?: 0) + 1_000) }
     }
-    if (picking) Dialog(onDismissRequest = { picking = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    if (picking) ScaledDialog({ picking = false }, scale = 2f) {
         CalendarContent(date, today) { d -> save(d); picking = false }
     }
 }

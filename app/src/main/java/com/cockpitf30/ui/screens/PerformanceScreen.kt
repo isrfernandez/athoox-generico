@@ -83,9 +83,6 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** Escalas que pidió el usuario (su motor anda por 190 CV / 400 Nm). */
-private const val MAX_CV = 250f
-private const val MAX_NM = 500f
 /**
  * Borde del G-meter. Conduciendo normal se anda por 0,1–0,3 G: con 1,2 G el punto apenas se
  * movía del centro. A 0,6 G lo habitual llena medio círculo; lo que pase de ahí se queda en el borde.
@@ -93,10 +90,12 @@ private const val MAX_NM = 500f
 private const val MAX_G = 0.6f
 private val G_RINGS = listOf(0.2f, 0.4f, 0.6f)
 
+private const val MAX_KMH = 240f
+
 private val es = Locale("es")
 
 /**
- * Rendimiento: G-meter, potencia y par estimados (relojes estilo M), perfil de altitud tipo
+ * Rendimiento: G-meter, potencia estimada y velocidad, perfil de altitud tipo
  * «etapa» con la pendiente, y el selector de modos de conducción.
  */
 @Composable
@@ -116,7 +115,7 @@ fun PerformanceScreen() {
         Column(Modifier.fillMaxSize()) {
             TopBar("Rendimiento") {
                 Text(
-                    "Fuerzas G: ${t.gSource.label} · Potencia y par estimados",
+                    "Fuerzas G: ${t.gSource.label} · Potencia estimada",
                     style = MaterialTheme.typography.bodyMedium, color = Cockpit.TextDim,
                 )
             }
@@ -224,23 +223,29 @@ private fun DrawScope.gMeter(t: TelemetryState, tm: TextMeasurer, label: TextSty
 @Composable
 private fun PowerPanel(t: TelemetryState, modifier: Modifier) {
     val measurer = rememberTextMeasurer(cacheSize = 64)
+    val spec by com.cockpitf30.vehicle.CarSpec.current.collectAsStateWithLifecycle()
+    val speed = com.cockpitf30.vehicle.VehicleRepository.state.collectAsStateWithLifecycle().value.speedKmh
+    val top = com.cockpitf30.vehicle.trip.TripComputer.state.collectAsStateWithLifecycle().value.current?.maxSpeedKmh ?: 0
+    val maxPower = spec.powerStep * 8f
+    val shown = t.powerCv?.let(spec::shown)
+    val peak = spec.shown(t.peakCv)
     // Muelle rígido y casi sin rebote: la cifra y los segmentos siguen al pie al instante.
     val needle = spring<Float>(dampingRatio = 0.82f, stiffness = 900f)
-    val cv by animateFloatAsState((t.powerCv ?: 0f) / MAX_CV, needle, label = "cv")
-    val nm by animateFloatAsState((t.torqueNm ?: 0f) / MAX_NM, needle, label = "nm")
+    val cv by animateFloatAsState((shown ?: 0f) / maxPower, needle, label = "cv")
+    val kmh by animateFloatAsState((speed ?: 0) / MAX_KMH, needle, label = "kmh")
     val tick = numeric(16, FontWeight.SemiBold)
     val big = numeric(60, FontWeight.Medium)
     val unit = numeric(17, FontWeight.Medium)
     Column(modifier.glassPanel(16.dp).padding(16.dp)) {
-        PanelTitle("Potencia y par entregados", trailing = {
-            Text("estimación física · 1.600 kg", style = MaterialTheme.typography.labelMedium, color = Cockpit.TextDim)
+        PanelTitle("Potencia y velocidad", trailing = {
+            Text("estimada · ${spec.massKg.roundToInt()} kg en marcha", style = MaterialTheme.typography.labelMedium, color = Cockpit.TextDim)
         })
         Row(Modifier.fillMaxSize().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Canvas(Modifier.weight(1f).fillMaxHeight()) {
-                dial(cv, t.peakCv / MAX_CV, MAX_CV, 25f, 50f, if (t.powerCv == null) "--" else "${t.powerCv.roundToInt()}", "CV", "POTENCIA", "máx ${t.peakCv.roundToInt()}", measurer, tick, big, unit)
+                dial(cv, peak / maxPower, maxPower, spec.powerStep / 2f, spec.powerStep.toFloat(), shown?.roundToInt()?.toString() ?: "--", spec.unit, "POTENCIA", "máx ${peak.roundToInt()}", measurer, tick, big, unit)
             }
             Canvas(Modifier.weight(1f).fillMaxHeight()) {
-                dial(nm, t.peakNm / MAX_NM, MAX_NM, 50f, 100f, if (t.torqueNm == null) "--" else "${t.torqueNm.roundToInt()}", "Nm", "PAR", "máx ${t.peakNm.roundToInt()}", measurer, tick, big, unit)
+                dial(kmh, top / MAX_KMH, MAX_KMH, 10f, 40f, speed?.toString() ?: "--", "km/h", "VELOCIDAD", "máx $top", measurer, tick, big, unit)
             }
         }
     }

@@ -1,10 +1,6 @@
 package com.cockpitf30.ui.components
 
 import androidx.compose.foundation.border
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -12,9 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cockpitf30.nav.RouteTracker
@@ -26,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,17 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shadow
 import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,15 +51,12 @@ import kotlin.math.sin
 @Composable
 internal fun TabValue(
     value: String, caption: String, modifier: Modifier = Modifier, alignEnd: Boolean, glow: Color, intensity: Float,
-    shift: com.cockpitf30.vehicle.Shift? = null,
     /** Fondo claro debajo (el mapa, de día): cifras oscuras y sin halo. */
     onLight: Boolean = false,
     below: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier, horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-        // Flecha de cambio a la izquierda de la marcha (solo en la pestaña de la marcha).
-        if (alignEnd) ShiftArrow(shift, Modifier.size(width = 46.dp, height = 70.dp))
         // Cifra sobre la imagen: sombra oscura para que se lea y, encima, halo del color de su barra.
         Box(Modifier.padding(horizontal = 20.dp)) {
             val big = numeric(80, FontWeight.Bold)
@@ -136,50 +121,10 @@ internal fun RoadNote(onLight: Boolean = false) {
     }
 }
 
-/** Cobre apagado: se ve sin competir con la velocidad. */
 private val RoadNoteColor = Color(0xFFD9A36B)
 
-private val ShiftUp = Color(0xFF3DDC97)
-private val ShiftDown = Color(0xFFFFB238)
-
 /**
- * Flecha de cambio de marcha: doble chevron verde hacia arriba (subir) o ámbar hacia abajo
- * (bajar), con halo y un latido suave. Aparece y se va con un fundido.
- */
-@Composable
-internal fun ShiftArrow(shift: com.cockpitf30.vehicle.Shift?, modifier: Modifier) {
-    var last by remember { mutableStateOf(com.cockpitf30.vehicle.Shift.UP) }
-    if (shift != null) last = shift
-    androidx.compose.animation.AnimatedVisibility(
-        shift != null, modifier,
-        enter = androidx.compose.animation.fadeIn(tween(160)) + androidx.compose.animation.scaleIn(tween(160), initialScale = 0.7f),
-        exit = androidx.compose.animation.fadeOut(tween(220)),
-    ) {
-        val up = last == com.cockpitf30.vehicle.Shift.UP
-        val color = if (up) ShiftUp else ShiftDown
-        val beat by rememberInfiniteTransition(label = "shift").animateFloat(
-            0.55f, 1f, infiniteRepeatable(tween(520, easing = LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "beat",
-        )
-        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-            val w = size.width; val h = size.height
-            val k = beat
-            fun chevron(cy: Float, a: Float) {
-                val dy = h * 0.13f * (if (up) -1 else 1)
-                val p = Path().apply { moveTo(w * 0.12f, cy - dy); lineTo(w * 0.5f, cy + dy); lineTo(w * 0.88f, cy - dy) }
-                drawPath(p, color.copy(alpha = 0.30f * a), style = Stroke(w * 0.30f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round), blendMode = BlendMode.Plus)
-                drawPath(p, color.copy(alpha = a), style = Stroke(w * 0.13f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-            }
-            // El chevron delantero (en el sentido del cambio) late; el otro queda más tenue.
-            val lead = if (up) h * 0.36f else h * 0.64f
-            val tail = if (up) h * 0.64f else h * 0.36f
-            chevron(tail, 0.45f)
-            chevron(lead, k)
-        }
-    }
-}
-
-/**
- * Línea inferior: filo de luz de Athos y hora, surtidor y autonomía a la izquierda; estado y temperatura
+ * Línea inferior: filo de luz de Athoox, hora y rumbo a la izquierda; estado del GPS y temperatura
  * exterior a la derecha.
  */
 @Composable
@@ -189,19 +134,18 @@ internal fun StatusLine(state: VehicleState, status: SourceStatus, modifier: Mod
         Spacer(Modifier.width(18.dp))
         ClockText(style = numeric(28, FontWeight.SemiBold))
         Spacer(Modifier.width(36.dp))
-        FuelPump(Modifier.size(22.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(state.rangeKm?.let { "$it" } ?: "--", style = numeric(28, FontWeight.SemiBold), color = Cockpit.Text)
-        Text(" km", style = numeric(18), color = Cockpit.TextDim)
-        // Sin coche rojo en el centro: con una puerta abierta ya se abre la pantalla Vehículo.
+        val route = RouteTracker.state.collectAsStateWithLifecycle()
+        val heading by remember { derivedStateOf { route.value.takeIf { it.position != null }?.let { compass(it.bearing) } } }
+        Text(heading ?: "--", style = numeric(28, FontWeight.SemiBold), color = Cockpit.Text)
+        Text(" rumbo", style = numeric(18), color = Cockpit.TextDim)
         Spacer(Modifier.weight(1f))
         Text(
-            if (status.connected) "READY" else "SIN DATOS",
+            if (status.connected) "READY" else "BUSCANDO GPS",
             style = MaterialTheme.typography.labelLarge,
             color = if (status.connected) Cockpit.Text else Cockpit.Alert,
         )
         Spacer(Modifier.width(32.dp))
-        // La caja CAN del F30 no da la temperatura exterior: si no llega, la del tiempo de la zona.
+        // La temperatura exterior es la del tiempo de la zona, salvo que la fuente la dé.
         val weather by com.cockpitf30.weather.WeatherRepository.state.collectAsStateWithLifecycle()
         val outside = state.outsideTempC ?: weather.forecast?.tempC?.toFloat()
         Text(
@@ -213,30 +157,15 @@ internal fun StatusLine(state: VehicleState, status: SourceStatus, modifier: Mod
     }
 }
 
-/** Icono de surtidor dibujado con formas simples. */
-@Composable
-private fun FuelPump(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width; val h = size.height
-        drawRoundRect(Cockpit.TextDim, Offset(w * 0.1f, h * 0.1f), Size(w * 0.5f, h * 0.85f), CornerRadius(w * 0.08f))
-        drawRect(Cockpit.Background, Offset(w * 0.2f, h * 0.2f), Size(w * 0.3f, h * 0.22f))
-        drawLine(Cockpit.TextDim, Offset(w * 0.6f, h * 0.3f), Offset(w * 0.85f, h * 0.45f), w * 0.08f)
-        drawLine(Cockpit.TextDim, Offset(w * 0.85f, h * 0.45f), Offset(w * 0.85f, h * 0.8f), w * 0.08f)
-    }
-}
-
-
 /**
- * Fichas de cristal bajo la velocidad (consumo y depósito) y bajo la marcha (viaje en curso:
+ * Fichas de cristal bajo la velocidad (media y máxima) y bajo la potencia (viaje en curso:
  * distancia y tiempo). Redundan con otras pantallas, pero llenan la vista del coche con datos
  * útiles. El viaje se lee aquí para que sus cambios solo recompongan las fichas.
  */
 @Composable
-internal fun CarInfoChips(avgConsumption: Float?, fuelLevel: Float?, modifier: Modifier, inset: Dp, bottom: Dp = 22.dp) {
+internal fun CarInfoChips(modifier: Modifier, inset: Dp, bottom: Dp = 22.dp) {
     val trips by com.cockpitf30.vehicle.trip.TripComputer.state.collectAsStateWithLifecycle()
     val trip = trips.current ?: trips.last
-    val consumption = avgConsumption ?: trip?.avgConsumption(trips.tankLiters)
-    val liters = fuelLevel?.let { (it * trips.tankLiters).roundToInt() }
     val km = trip?.distanceKm
     val minutes = trip?.let { (it.durationMillis / 60_000L).toInt() }
     Box(modifier) {
@@ -244,8 +173,8 @@ internal fun CarInfoChips(avgConsumption: Float?, fuelLevel: Float?, modifier: M
             Modifier.align(Alignment.BottomStart).padding(start = inset, bottom = bottom),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            InfoChip("CONSUMO", consumption?.let { String.format(java.util.Locale.US, "%.1f", it).replace('.', ',') } ?: "--", "l/100")
-            InfoChip("DEPÓSITO", liters?.toString() ?: "--", "l", warn = fuelLevel != null && fuelLevel < 0.15f)
+            InfoChip("VEL. MEDIA", trip?.avgSpeedKmh?.toString() ?: "--", "km/h")
+            InfoChip("VEL. MÁXIMA", trip?.maxSpeedKmh?.takeIf { it > 0 }?.toString() ?: "--", "km/h")
         }
         Row(
             Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = bottom),
@@ -259,11 +188,11 @@ internal fun CarInfoChips(avgConsumption: Float?, fuelLevel: Float?, modifier: M
 
 /**
  * Fichas de la vista Athoox (antes eran etiquetas unidas al anillo con una línea, de otro estilo):
- * GPS y altitud a la izquierda, fuerza G y CAN a la derecha, justo encima de consumo/depósito y
+ * GPS y altitud a la izquierda, fuerza G y pendiente a la derecha, justo encima de las velocidades y
  * viaje/tiempo, para no tapar el vídeo. Se refrescan dos veces por segundo y solo mientras se ven.
  */
 @Composable
-internal fun AthosChips(visible: () -> Boolean, modifier: Modifier, inset: Dp, canRate: () -> Float, bottom: Dp = 22.dp) {
+internal fun AthosChips(visible: () -> Boolean, modifier: Modifier, inset: Dp, bottom: Dp = 22.dp) {
     val shown by remember { derivedStateOf(visible) }
     if (!shown) return
     var tick by remember { mutableIntStateOf(0) }
@@ -283,7 +212,7 @@ internal fun AthosChips(visible: () -> Boolean, modifier: Modifier, inset: Dp, c
         }
         Row(Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = above), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InfoChip("FUERZA G", String.format(java.util.Locale.US, "%.2f", g).replace('.', ','), "g")
-            InfoChip("CAN", canRate().roundToInt().toString(), "tramas/s", accentColor = DriveModes.darkPalette.copper)
+            InfoChip("PENDIENTE", tel.slopePct?.let { "%+d".format(it.roundToInt()) } ?: "--", "%", accentColor = DriveModes.darkPalette.copper)
         }
     }
 }

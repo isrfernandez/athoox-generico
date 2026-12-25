@@ -58,10 +58,8 @@ import androidx.compose.ui.unit.dp
 import com.cockpitf30.ui.theme.DriveMode
 import com.cockpitf30.ui.theme.DriveModes
 import com.cockpitf30.ui.theme.numeric
-import com.cockpitf30.vehicle.VehicleRepository
 import com.cockpitf30.vehicle.SourceStatus
 import com.cockpitf30.vehicle.VehicleState
-import com.cockpitf30.vehicle.GearEstimator
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -84,25 +82,31 @@ private fun speedFraction(kmh: Int): Float {
 internal fun speedFromFraction(f: Float): Int =
     (if (f <= 0.625f) f / 0.625f * 150f else 150f + (f - 0.625f) / 0.375f * 100f).roundToInt()
 
-private const val RPM_MAX = 8000
+/** Potencia estimada: ocho tramos de los que se rotulan siete (ver CarSpec.powerStep). */
+private const val POWER_STEPS = 8
 
 /** Altura (0..1) de cada cifra de la escala, para grabar las marcas en la franja. */
 internal val SPEED_FRACTIONS = SPEED_MARKS.map(::speedFraction)
-internal val RPM_FRACTIONS = (0..8).map { it * 1000f / RPM_MAX }
+internal val RPM_FRACTIONS = (0..POWER_STEPS).map { it / POWER_STEPS.toFloat() }
 
 /**
- * Cuadro de instrumentos estilo iDrive 8: marcos en chevron cian (velocidad) y rojo (rpm) con las
+ * Cuadro de instrumentos estilo iDrive 8: marcos en chevron para la velocidad y la potencia estimada con las
  * cifras por fuera, panel central con la imagen del coche en vista 3/4 (cerrado o con lo abierto en rojo) y sus indicadores,
- * velocidad y marcha en pestañas oscuras, combustible y aceite, y una línea de estado debajo.
+ * velocidad y potencia en pestañas oscuras y una línea de estado debajo.
  * Lo que no llega se muestra "--".
  */
 @Composable
 fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier = Modifier) {
-    // Los datos llegan cada ~137 ms: la aguja sigue moviéndose entre uno y otro (ver NeedleMotion).
+    val spec by com.cockpitf30.vehicle.CarSpec.current.collectAsStateWithLifecycle()
+    val telemetry = com.cockpitf30.vehicle.telemetry.Telemetry.state.collectAsStateWithLifecycle()
+    // Solo recompone cuando cambia la cifra, no con cada muestra de la telemetría.
+    val power by remember(spec) { derivedStateOf { telemetry.value.powerCv?.let { spec.shown(it).roundToInt() } } }
+    // La aguja sigue moviéndose entre uno y otro (ver NeedleMotion).
     val realSpeed by rememberNeedle(state.speedKmh?.let(::speedFraction) ?: 0f)
-    val realRpm by rememberNeedle(((state.rpm ?: 0).coerceIn(0, RPM_MAX)).toFloat() / RPM_MAX)
+    val powerFull = spec.powerStep * POWER_STEPS
+    val realRpm by rememberNeedle(((power ?: 0).toFloat() / powerFull).coerceIn(0f, 1f))
     // Bienvenida: al arrancar la app, el cuadro se enciende y las dos barras barren hasta arriba y
-    // vuelven, como el autotest de las agujas de un BMW. Solo una vez por arranque.
+    // vuelven, como el autotest de las agujas de un coche. Solo una vez por arranque.
     val sweep = remember { Animatable(0f) }
     val fadeIn = remember { Animatable(if (ClusterIntro.swept) 1f else 0f) }
     suspend fun doSweep() {
@@ -132,33 +136,11 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             doSweep()
         }
     }
-    // Y cada vez que se arranca el motor (rpm de parado a encendido), como en el coche.
-    LaunchedEffect(Unit) {
-        var offSince: Long? = System.currentTimeMillis()
-        VehicleRepository.state.collect { st ->
-            val now = System.currentTimeMillis()
-            val r = st.rpm ?: 0
-            if (r < 100) { if (offSince == null) offSince = now }
-            else if (r >= 400) {
-                val since = offSince
-                offSince = null
-                if (since != null && now - since >= ClusterIntro.ENGINE_OFF_MS && ClusterIntro.swept) launch { doSweep() }
-            }
-        }
-    }
     // Se leen al pintar las capas: el barrido no recompone el cuadro.
     val speed by remember { derivedStateOf { maxOf(realSpeed, sweep.value) } }
     val rpm by remember { derivedStateOf { maxOf(realRpm, sweep.value) } }
 
-    // Indicador de cambio (caja manual): flecha junto a la marcha.
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val shiftOn = remember { com.cockpitf30.system.AppSettings(ctx).shiftIndicator }
-    val advisor = remember { com.cockpitf30.vehicle.ShiftAdvisor() }
-    val gearText = state.gear ?: GearEstimator.estimate(state.speedKmh, state.rpm)
-    val shift = if (!shiftOn) null else advisor.update(
-        System.currentTimeMillis(), gearText?.toIntOrNull(), state.rpm, state.speedKmh,
-        if (DriveModes.current == DriveMode.SPORT) com.cockpitf30.vehicle.ShiftAdvisor.SPORT else com.cockpitf30.vehicle.ShiftAdvisor.ECO,
-    )
     // El halo de las cifras solo necesita unos pocos niveles: así el texto no se recompone en cada fotograma.
     val speedGlow by remember { derivedStateOf { (speed * 10).roundToInt() / 10f } }
     val rpmGlow by remember { derivedStateOf { (rpm * 10).roundToInt() / 10f } }
@@ -307,11 +289,10 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
         val g = remember(maxWidth, maxHeight, luxShape) { Geometry(maxWidth, maxHeight, luxShape) }
         // Cada capa captura solo los datos que pinta: la velocidad cambia 10 veces por segundo y no
         // debe repintar el coche ni las cifras.
-        val rangeKm = state.rangeKm
-        val fuelLevel = state.fuelLevel
+        val altitude by remember { derivedStateOf { telemetry.value.altitudeM?.roundToInt() } }
         // Mantenimiento más urgente (aceite, neumáticos o ITV), para el marcador bajo el coche.
-        // Se recalcula al cambiar la autonomía (más o menos cada pocos km), no en cada fotograma.
-        val service = remember(rangeKm) {
+        // Se recalcula al cambiar la altitud, no en cada fotograma.
+        val service = remember(altitude) {
             runCatching { com.cockpitf30.vehicle.Maintenance.mostUrgent(com.cockpitf30.ui.screens.serviceStatuses(com.cockpitf30.system.AppSettings(ctx))) }.getOrNull()
                 ?.takeIf { it.level != com.cockpitf30.vehicle.ServiceLevel.UNKNOWN }
         }
@@ -348,7 +329,7 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             // Posición, zoom y fase solo se leen si el mapa se ve: el mapa se mueve sin recomponer el cuadro.
             val map = if (pg > 0f) smooth.value.let { now -> MapFrame(route, now.position, now.bearing, zoom, phase) }
             else MapFrame(route, route.position, route.bearing, 17f, 0f)
-            drawPanel(geo, scene, rangeKm, serviceMark, measurer, overlay, pg, map, mapText, focused)
+            drawPanel(geo, scene, altitude, serviceMark, measurer, overlay, pg, map, mapText, focused)
         }
         // 1a) Vídeo del cristal de Athos, recortado al panel y deslizándose con la página.
         AthosVideo(g, maxWidth, geoCache) { page.value }
@@ -372,7 +353,8 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             drawFrameImageFill(geo.fm, frameCanal, speedBar(geo, speed), right = false, geo.y0, geo.y1, barTint(speedTone(speed)))
             drawFrameImageFill(geo.fm, frameCanal, rpmBar(geo, rpm), right = true, geo.y0, geo.y1, barTint(rpm))
         }
-        // 4) Cifras de la escala y combustible: casi fijo.
+        // 4) Cifras de la escala: casi fijo.
+        val step = spec.powerStep
         Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val geo = geoCache.get(g, this)
             // Ni el 0 ni lo de arriba del todo (250 / 8) se rotulan: no caben y nunca se llega ahí.
@@ -383,11 +365,8 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             }
             val rMask = rpmEngraved
             (1..7).forEach { k ->
-                drawMark(geo, measurer, "$k", rpmBar(geo, RPM_FRACTIONS[k]), true, scaleStyle, rMask and (1 shl k) != 0)
+                drawMark(geo, measurer, "${k * step}", rpmBar(geo, RPM_FRACTIONS[k]), true, scaleStyle, rMask and (1 shl k) != 0)
             }
-
-            // Solo combustible: la temperatura del aceite no llega por ninguna vía (ni CAN ni radio).
-            drawLuxFuelBar(geo, fuelLevel)
         }
 
         // Velocidad y marcha en pestañas oscuras sobre el panel, con halo del color de su barra.
@@ -401,8 +380,8 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             val shownSpeed by remember(state.speedKmh) {
                 derivedStateOf { val sw = sweep.value; if (sw > 0f) maxOf(state.speedKmh ?: 0, speedFromFraction(sw)) else state.speedKmh }
             }
-            val shownRpm by remember(state.rpm) {
-                derivedStateOf { val sw = sweep.value; if (sw > 0f) maxOf(state.rpm ?: 0, (sw * RPM_MAX).roundToInt() / 50 * 50) else state.rpm }
+            val shownPower by remember(power, powerFull) {
+                derivedStateOf { val sw = sweep.value; if (sw > 0f) maxOf(power ?: 0, (sw * powerFull).roundToInt()) else power }
             }
             // 1.0.129: de día el mapa es claro y las cifras blancas no se leían encima: allí van oscuras.
             val overMap by remember { derivedStateOf { page.value > 0.5f } }
@@ -414,16 +393,12 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
                 // Ancho fijo: si no, la ficha de al lado bailaba cada vez que cambiaban las cifras de
                 // rpm o aparecía la flecha de cambio (era lo que movía la vista).
                 Box(Modifier.width(300.dp), contentAlignment = Alignment.CenterEnd) {
-                    // En el barrido, la cifra grande son las rpm, como la velocidad al otro lado: la marcha se
-                    // quedaba quieta («--») y parecía que las rpm no se movían.
-                    val sweeping by remember { derivedStateOf { sweep.value > 0f } }
-                    TabValue(if (sweeping) "$shownRpm" else gearText ?: "--", if (sweeping) "rpm" else shownRpm?.let { "$it rpm" } ?: "-- rpm", alignEnd = true, glow = RpmGlow, intensity = rpmGlow, shift = shift, onLight = onLight)
+                    TabValue(shownPower?.toString() ?: "--", "${spec.unit} estimados", alignEnd = true, glow = RpmGlow, intensity = rpmGlow, onLight = onLight)
                 }
             }
         }
         // Datos de apoyo bajo las cifras grandes, solo en la vista del coche (se van con el mapa).
         CarInfoChips(
-            state.avgConsumption, state.fuelLevel,
             Modifier.fillMaxWidth().height(g.frameBottom)
                 .graphicsLayer {
                     val p = page.value
@@ -433,13 +408,12 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             inset = g.contentInset + 34.dp,
             bottom = chipBottom,
         )
-        // Vista Athoox: GPS, altitud, fuerza G y CAN en fichas como las de abajo, encima de ellas.
+        // Vista Athoox: GPS, rumbo, fuerza G y pendiente en fichas como las de abajo, encima de ellas.
         AthosChips(
             { page.value < -0.4f },
             Modifier.fillMaxWidth().height(g.frameBottom)
                 .graphicsLayer { alpha = (-page.value * 1.6f - 0.6f).coerceIn(0f, 1f) },
             inset = g.contentInset + 34.dp,
-            canRate = { athosFeed.canRate },
             bottom = chipBottom,
         )
         StatusLine(
@@ -458,8 +432,6 @@ object ClusterIntro {
     /** Callado al menos esto (tras el mínimo) para pasar al coche. */
     const val QUIET_MS = 1_500L
     const val CAR_MS = 8_000L
-    /** Motor parado al menos esto para repetir el barrido al arrancarlo. */
-    const val ENGINE_OFF_MS = 5_000L
     @Volatile var done = false
     /** Vista en la que se quedó el cuadro, para volver a ella desde otra pantalla. */
     @Volatile var lastPage = -1

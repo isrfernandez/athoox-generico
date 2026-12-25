@@ -7,12 +7,12 @@ import kotlin.math.sqrt
 object TelemetryMath {
     const val G = 9.80665f
 
-    /** BMW 320d F30 con conductor: masa, aerodinámica y rodadura aproximadas. */
-    const val MASS_KG = 1600f
-    const val CDA_M2 = 0.27f * 2.22f
+    /** Los del coche de cada uno (Ajustes › Conducción › Tu coche). */
+    val MASS_KG: Float get() = com.cockpitf30.vehicle.CarSpec.now.massKg
+    val CDA_M2: Float get() = com.cockpitf30.vehicle.CarSpec.now.body.cdaM2
     const val AIR_DENSITY = 1.2f
     const val ROLLING = 0.012f
-    /** Pérdidas de la transmisión (caja manual y diferencial). */
+    /** Pérdidas de la transmisión (caja de cambios y diferencial). */
     const val DRIVETRAIN_EFF = 0.88f
     const val W_PER_CV = 735.5f
 

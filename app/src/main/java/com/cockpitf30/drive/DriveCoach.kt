@@ -9,7 +9,6 @@ import com.cockpitf30.nav.RouteAlert
 import com.cockpitf30.nav.RouteAlerts
 import com.cockpitf30.nav.RouteTracker
 import com.cockpitf30.system.AppSettings
-import com.cockpitf30.vehicle.GearEstimator
 import com.cockpitf30.vehicle.VehicleRepository
 import com.cockpitf30.vehicle.telemetry.Telemetry
 import com.cockpitf30.vehicle.trip.TripComputer
@@ -74,9 +73,7 @@ object DriveCoach {
     fun start(context: Context, scope: CoroutineScope) {
         if (job != null) return
         val ctx = context.applicationContext
-        com.cockpitf30.system.DriverId.onStart(ctx, scope) { p, how ->
-            scope.launch(kotlinx.coroutines.Dispatchers.Main) { com.cockpitf30.assistant.VoiceAssistant.identified(ctx, p, how) }
-        }
+        com.cockpitf30.system.DriverId.onStart(ctx, scope)
         job = scope.launch {
             while (isActive) {
                 runCatching { tick(ctx, scope) }
@@ -118,7 +115,7 @@ object DriveCoach {
         // ── Ritmo ──
         val t = LocalDateTime.now()
         val weekend = t.dayOfWeek == DayOfWeek.SATURDAY || t.dayOfWeek == DayOfWeek.SUNDAY
-        val gear = car.gear ?: GearEstimator.estimate(car.speedKmh, car.rpm)
+        val gear = car.gear
         val changed = meter.feed(now, speed, tel.longG, gear, weekend, t.hour)
         if (changed != null && changed !in rhythmSaid && (active || demo) && st.assistantEnabled && st.copilotEnabled) {
             rhythmSaid += changed
@@ -161,18 +158,20 @@ object DriveCoach {
         val gpsAge = lastGpsAt?.let { elapsed - it }
         val netOk = netOk(ctx)
         val estimatedBefore = route.position.takeIf { route.estimated }
-        val ev = if (demo) null else coverage.tick(elapsed, gpsAge, speed, netOk)
-        if (coverage.blind && speed != null) {
-            // Sin ninguna posición reciente (ni de la red): se estima con el CAN y el rumbo.
+        // Sin GPS tampoco hay velocidad: se sigue con la última buena, hasta minuto y medio.
+        val blindSpeed = speed ?: com.cockpitf30.vehicle.source.GpsSpeed.lastKnownKmh()
+        val ev = if (demo) null else coverage.tick(elapsed, gpsAge, blindSpeed, netOk)
+        if (coverage.blind && blindSpeed != null) {
+            // Sin ninguna posición reciente (ni de la red): se estima con esa velocidad y el rumbo.
             val anyAge = route.fix?.let { elapsed - it.elapsedMs } ?: Long.MAX_VALUE
-            if (anyAge > 3_000L) RouteTracker.deadReckon(speed, dt)
+            if (anyAge > 3_000L) RouteTracker.deadReckon(blindSpeed, dt)
         }
         val coverOn = st.alertOn(AlertCategory.ROAD)
         val h = humor(st.assistantHumor)
         when (ev) {
             CoverageEvent.BLIND_IN -> if (coverOn) queue(RouteAlert(
                 id = "cover.in.$now", category = AlertCategory.ROAD, title = "Navegación a ciegas",
-                subtitle = "Velocidad del coche + último rumbo", speech = DriveLines.blindIn(!netOk, h),
+                subtitle = "Última velocidad y último rumbo", speech = DriveLines.blindIn(!netOk, h),
             ))
             CoverageEvent.BLIND_OUT -> {
                 val drift = estimatedBefore?.let { e -> RouteTracker.state.value.position?.let { RouteTracker.distance(e, it).roundToInt() } }

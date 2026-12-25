@@ -56,7 +56,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -88,12 +87,7 @@ import com.cockpitf30.ui.components.lingeringReply
 import com.cockpitf30.ui.components.radarDistance
 import com.cockpitf30.ui.theme.Cockpit
 import com.cockpitf30.ui.theme.CockpitOverlayTheme
-import com.cockpitf30.ui.theme.DriveMode
-import com.cockpitf30.ui.theme.DriveModes
 import com.cockpitf30.ui.theme.numeric
-import com.cockpitf30.vehicle.GearEstimator
-import com.cockpitf30.vehicle.Shift
-import com.cockpitf30.vehicle.ShiftAdvisor
 import com.cockpitf30.vehicle.VehicleRepository
 import kotlinx.coroutines.delay
 
@@ -275,14 +269,6 @@ internal fun MiniCockpitBar(
     val cams by SpeedCameras.state.collectAsState()
     var compact by remember { mutableStateOf(settings.miniCockpitCompact) }
 
-    val gear = car.gear ?: GearEstimator.estimate(car.speedKmh, car.rpm)
-    val advisor = remember { ShiftAdvisor() }
-    val shiftOn = remember { settings.shiftIndicator }
-    val shift = if (!shiftOn) null else advisor.update(
-        System.currentTimeMillis(), gear?.toIntOrNull(), car.rpm, car.speedKmh,
-        if (DriveModes.current == DriveMode.SPORT) ShiftAdvisor.SPORT else ShiftAdvisor.ECO,
-    )
-
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
     val bubble = bubbleText(voice, now)
@@ -361,56 +347,6 @@ private fun bubbleText(s: AssistantState, now: Long): String? = if (s.thinking &
     AssistantPhase.LISTENING -> s.heard?.takeIf { it.isNotBlank() }?.let { "«$it»" } ?: s.lingeringReply(now) ?: if (s.paused) "En pausa · di «sigue»" else "Te escucho…"
     AssistantPhase.ANSWERING -> s.reply
     else -> s.reply?.takeIf { s.speaking || now - s.replyAt < REPLY_MS || now < s.replyUntil }
-}
-
-@Composable
-private fun GearBox(gear: String?, shift: Shift?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(54.dp).glassPanel(12.dp, Cockpit.BlueLight, smoke = 0.3f),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(gear ?: "–", style = numeric(34, FontWeight.SemiBold), color = Cockpit.Text)
-        }
-        if (shift != null) {
-            Spacer(Modifier.width(6.dp))
-            val up = shift == Shift.UP
-            val color = if (up) Cockpit.Ok else Color(0xFFFFB020)
-            Canvas(Modifier.size(width = 26.dp, height = 34.dp)) {
-                val w = size.width
-                val h = size.height
-                val path = Path().apply {
-                    if (up) { moveTo(w / 2, 0f); lineTo(w, h * 0.55f); lineTo(0f, h * 0.55f) }
-                    else { moveTo(w / 2, h); lineTo(w, h * 0.45f); lineTo(0f, h * 0.45f) }
-                    close()
-                }
-                drawPath(path, color)
-                val stemTop = if (up) h * 0.55f else h * 0.08f
-                drawRect(color, Offset(w * 0.32f, stemTop), Size(w * 0.36f, h * 0.37f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun RpmBar(rpm: Int?) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(rpm?.let { "%.1f".format(java.util.Locale("es"), it / 1000f) } ?: "--", style = numeric(24, FontWeight.SemiBold), color = Cockpit.Text)
-            Spacer(Modifier.width(4.dp))
-            Text("x1000 rpm", style = numeric(13, FontWeight.Medium), color = Cockpit.TextDim)
-        }
-        val accent = Cockpit.Blue
-        Canvas(Modifier.size(width = 130.dp, height = 8.dp)) {
-            val f = ((rpm ?: 0) / 5000f).coerceIn(0f, 1f)
-            val r = CornerRadius(size.height / 2)
-            drawRoundRect(Cockpit.Track, cornerRadius = r)
-            if (f > 0f) drawRoundRect(
-                Brush.horizontalGradient(listOf(accent, if (f > 0.84f) Cockpit.Alert else Cockpit.BlueLight)),
-                size = Size(size.width * f, size.height), cornerRadius = r,
-            )
-        }
-    }
 }
 
 /** [value] alineado a la derecha en el hueco que ocupa [widest] (o el suyo, si es más largo). */

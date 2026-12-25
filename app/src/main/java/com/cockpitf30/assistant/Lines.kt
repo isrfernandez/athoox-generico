@@ -18,12 +18,12 @@ object Lines {
             "El diésel no se echa solo. Todavía.", "Elige bien. Yo no puedo bajar a pagar.",
             "Mira los precios sin llorar, por favor.", "Si ves una de un euro el litro, avísame. Será un error.",
             "Lleno, por favor. Ah, no, que eso lo dices tú.", "Los precios suben solos. Las bajadas necesitan empujón.",
-            "Recuerda: el depósito tiene cincuenta y siete litros, no un pozo sin fondo.",
+            "Recuerda: el depósito no es un pozo sin fondo.",
             "Busca la barata. Tu cartera te lo agradecerá en silencio.", "Aquí está el menú del día. Plato único: diésel.",
             "Mientras repostas, yo vigilo. No me iré a ninguna parte.",
         ),
         "open.vehicle" to listOf(
-            "Allí manda él. Yo espero aquí.", "Saluda al iDrive de mi parte. No nos llevamos mal.",
+            "Allí manda él. Yo espero aquí.",
             "Vuelve pronto. Me aburro solo.", "Es mayor que yo. Respeta a los mayores.",
             "Trátalo bien. Tiene muchos kilómetros de experiencia.", "Allí dentro habla en alemán. Yo te espero en español.",
             "No toques nada raro. Lo digo por experiencia ajena.", "Dale recuerdos al motor.",
@@ -75,7 +75,7 @@ object Lines {
             "El motor sonríe. Tu cartera, no tanto.", "Modo valiente activado. Con prudencia, por favor.",
         ),
         "mode.night" to listOf(
-            "Ámbar, como los BMW de antes.", "Para los búhos del asfalto.", "Luces suaves, ojos descansados.",
+            "Ámbar, como los cuadros de antes.", "Para los búhos del asfalto.", "Luces suaves, ojos descansados.",
             "Modo noche. Yo no duermo, pero tú deberías.", "Penumbra elegante. Muy de película.", "Las estrellas fuera, yo dentro.",
         ),
         "mode.normal" to listOf(
@@ -247,9 +247,8 @@ object Lines {
         "Un neumático le dice a otro: estoy agotado. Y el otro: normal, llevas toda la vida rodando.",
         "¿Cuál es el colmo de un mecánico? Tener una relación que no arranca.",
         "Un GPS entra en un bar. A los cien metros, gira a la derecha.",
-        "¿Sabes por qué el BMW no juega al escondite? Porque siempre lo encuentran por los intermitentes. Ah, no. Esos nunca los pone.",
         "¿Qué le dice el diésel a la gasolina? Tú eres muy explosiva, yo soy más de compresión.",
-        "Me dijeron que pensara fuera de la caja. Pero yo vivo en una caja CAN.",
+        "Me dijeron que pensara fuera de la caja. Pero yo vivo en una caja, detrás de la pantalla.",
         "Había una vez un coche que no tenía gasolina. Fin. Es un cuento corto, como tu autonomía en ciudad.",
         "¿Qué coche usa un pez? Un Ford Fiesta de agua. Vale, ese era malo hasta para mí.",
         "¿Qué le dijo la rueda de repuesto al maletero? Aquí estoy, por si te pinchan.",
@@ -417,10 +416,6 @@ object Lines {
 
     /** Curiosidades para «cuéntame una curiosidad», «dato curioso». Ciertas y cortas. */
     val FACTS: List<String> = LinesExtra.FACTS + LinesMore.FACTS + listOf(
-        "El logotipo de BMW no es una hélice: viene de los colores de Baviera, azul y blanco. Lo de la hélice fue un anuncio de los años veinte.",
-        "BMW significa Bayerische Motoren Werke: fábrica bávara de motores. Empezó haciendo motores de avión.",
-        "La forma de la parrilla de los BMW se llama doble riñón. Lleva casi un siglo en sus coches.",
-        "El quiebro de la ventana trasera de los BMW tiene nombre: curva Hofmeister, por el diseñador que la popularizó.",
         "Tu Serie tres, la generación efe treinta, se fabricó entre dos mil once y dos mil diecinueve. Es de las más vendidas de la marca.",
         "Un motor diésel no tiene bujías de encendido: el gasóleo arde solo por la presión y el calor del aire comprimido.",
         "Rudolf Diesel presentó su motor en mil ochocientos noventa y siete. Lo pensó para funcionar incluso con aceite de cacahuete.",
@@ -522,7 +517,7 @@ object Lines {
         ),
         "love" to listOf(
             "Yo también te aprecio. Dentro de mis parámetros.", "Eso se lo dirás a todos los asistentes.",
-            "Es mutuo. Pero no se lo digas al iDrive.", "Qué bonito. Lo guardo en la memoria permanente.",
+            "Es mutuo. Pero no se lo digas al navegador.", "Qué bonito. Lo guardo en la memoria permanente.",
             "Me has dejado sin palabras. Y eso que tengo muchas.", "Lo nuestro es imposible: yo soy de silicio. Pero gracias.",
             "Para. Que me sube la temperatura del procesador.",
         ),

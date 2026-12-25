@@ -173,7 +173,7 @@ object MapTiles {
             try {
                 conn.connectTimeout = 6_000
                 conn.readTimeout = 8_000
-                conn.setRequestProperty("User-Agent", "CockpitF30/0.9 (Android head unit; personal use)")
+                conn.setRequestProperty("User-Agent", "AthooxAuto/0.9 (Android head unit; personal use)")
                 val code = conn.responseCode
                 if (code == 200) {
                     failuresInRow = 0

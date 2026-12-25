@@ -96,7 +96,6 @@ fun CardTheme.luxEdge(): Color = when (this) {
     CardTheme.CONNECT -> Color(0xFF7C8CFF)
     CardTheme.DIAG -> Color(0xFFFF8C00)
     CardTheme.NAV -> Color(0xFF00C9A7)
-    CardTheme.VEHICLE -> Color(0xFF9AA5B5)
 }
 
 // ------------------------------------------------------------------ fondo

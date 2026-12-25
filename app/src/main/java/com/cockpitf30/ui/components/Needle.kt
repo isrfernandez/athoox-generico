@@ -10,8 +10,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlin.math.abs
 
 /**
- * 1.0.127: aguja continua con datos espaciados. La caja del coche da las rpm y la velocidad cada
- * ~137 ms aunque se le pidan más deprisa; con un muelle rápido la aguja llegaba a cada dato, se
+ * Aguja continua con datos espaciados: con un muelle rápido la aguja llegaba a cada dato, se
  * paraba y volvía a saltar. Esto calcula hacia dónde van ([slope]) y sigue moviéndose hasta el dato
  * siguiente, con un tope ([MAX_LEAD]) para no pasarse en un cambio de marcha.
  * Valores en fracción de la escala (0..1) y tiempos en segundos.
@@ -76,9 +75,7 @@ internal fun rememberNeedle(value: Float): State<Float> {
     val motion = remember { NeedleMotion(value) }
     val wake = remember { Channel<Unit>(Channel.CONFLATED) }
     LaunchedEffect(value) {
-        // La hora a la que llegó la trama, no la de este fotograma, que puede ir con retraso.
-        val late = com.cockpitf30.drive.EngineSound.sampleAgeMs().takeIf { it in 0..150 } ?: 0
-        motion.sample(System.nanoTime() / 1e9 - late / 1000.0, value)
+        motion.sample(System.nanoTime() / 1e9, value)
         wake.trySend(Unit)
     }
     LaunchedEffect(Unit) {

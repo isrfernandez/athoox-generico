@@ -1452,7 +1452,7 @@ object VoiceAssistant {
         val asked = conversation.pending != null || reply.trimEnd().endsWith("?")
         // Tras abrir una pantalla se sigue escuchando siempre (aunque la escucha seguida esté
         // desactivada): «rendimiento»… «radares»… «ruta» sin repetir «Hola Athoox».
-        val screen = command is Command.Open && command.screen != Screen.VEHICLE
+        val screen = command is Command.Open
         // Explicación por entregas: tras «¿Sigo?» se escucha el «sí» aunque la orden normalmente no siga escuchando.
         val more = (conversation.pending as? Pending.Confirm)?.yes == Command.Resume
         say(reply, listenAfter = when {
@@ -1629,7 +1629,7 @@ object VoiceAssistant {
         Screen.HOME -> "Inicio"
         Screen.CARDS -> "Tarjetas"
         Screen.RADIO -> "Radio"
-        Screen.MAINTENANCE, Screen.VEHICLE -> null
+        Screen.MAINTENANCE -> null
     }
 
     /**
@@ -1782,7 +1782,6 @@ object VoiceAssistant {
     private fun open(screen: Screen, force: Boolean = false) {
         if (appVisible) { navigator?.invoke(screen); return }
         if (!force) return
-        if (screen == Screen.VEHICLE) { navigator?.invoke(screen); return }
         if (screen == Screen.HOME) com.cockpitf30.ui.components.ClusterIntro.showAthos()
         // Ya, sin esperar a que acabe de hablar (la voz no depende de la pantalla).
         com.cockpitf30.ui.MainActivity.show(app, screen)
@@ -2198,7 +2197,6 @@ object VoiceAssistant {
             open(c.screen, force = true)
             when (c.screen) {
                 Screen.FUEL -> joke("Te enseño las gasolineras", "open.fuel")
-                Screen.VEHICLE -> joke("Te paso al iDrive original del coche", "open.vehicle")
                 Screen.TRIP -> joke("Datos de viaje", "open.trip")
                 Screen.WEATHER -> joke("Este es el tiempo", "open.weather")
                 Screen.PHONE -> joke("Abro el teléfono", "open.phone")
@@ -2283,7 +2281,7 @@ object VoiceAssistant {
             "Radio al ${r.state.value.volume} por ciento"
         }
         is Command.RadioNext -> { com.cockpitf30.radio.Radio.next(c.dir); if (c.dir > 0) "Siguiente emisora" else "Emisora anterior" }
-        Command.Help -> "Puedo abrir gasolineras, viaje, tiempo, teléfono o apps; decirte la autonomía, el tiempo de hoy o de mañana " +
+        Command.Help -> "Puedo abrir gasolineras, viaje, tiempo, teléfono o apps; decirte la velocidad, el tiempo de hoy o de mañana " +
             "y la gasolinera más cercana; llevarte a un sitio, llamar a alguien, contarte un chiste o una curiosidad, o preguntar a Google. " +
             "Después de contestarte sigo escuchando unos segundos, así que puedes seguir: otra, y mañana, llévame. " +
             "Y puedes ajustar mi humor, decir activa el copiloto, qué hay por aquí, información turística, o desactiva los avisos turísticos. Si quieres tranquilidad, dime desconecta o cállate una hora: me quedo en silencio salvo para lo importante, hasta que digas vuelve."
@@ -2629,7 +2627,7 @@ object VoiceAssistant {
                     range != null && level != null -> joke("$range y $level", key)
                     range != null -> joke(range, key)
                     level != null -> level.replaceFirstChar { it.uppercase() }
-                    else -> "Todavía no me llega la autonomía del coche"
+                    else -> { conversation.ask(Pending.Confirm(Command.Info(InfoTopic.FUEL_NEAR)), now); "Este coche no me dice cuánto combustible queda. ¿Te busco una gasolinera?" }
                 }
             }
             InfoTopic.FUEL_NEAR -> {
@@ -2646,12 +2644,10 @@ object VoiceAssistant {
                 }
             }
             InfoTopic.TYRES -> {
-                open(Screen.VEHICLE)
-                "La caja no me da la presión. Te abro el iDrive original: entra en Estado del vehículo"
+                "No tengo acceso a la presión de las ruedas. Mírala en el cuadro del coche"
             }
             InfoTopic.DOORS -> {
-                open(Screen.VEHICLE)
-                joke("No puedo ver las puertas. Te abro el iDrive original", "doors")
+                "No tengo acceso a las puertas. Mira el cuadro del coche"
             }
             InfoTopic.TRIP -> {
                 open(Screen.TRIP)

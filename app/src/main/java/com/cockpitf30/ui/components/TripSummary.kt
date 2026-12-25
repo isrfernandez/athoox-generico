@@ -162,13 +162,12 @@ internal fun SummaryPanel(s: TripSummaryInfo) {
             }
             // Datos.
             Column(Modifier.width(380.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                val cons = s.trip.avgConsumption(s.tankLiters)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Datum("Distancia", km(s.trip.distanceKm), "km", Modifier.weight(1f))
                     Datum("Tiempo", duration(s.trip.durationMillis), null, Modifier.weight(1f))
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Datum("Consumo", cons?.let { "%.1f".format(es, it) } ?: "--", "l/100", Modifier.weight(1f))
+                    Datum("Vel. máxima", s.trip.maxSpeedKmh.takeIf { it > 0 }?.toString() ?: "--", "km/h", Modifier.weight(1f))
                     Datum("Vel. media", s.trip.avgSpeedKmh?.toString() ?: "--", "km/h", Modifier.weight(1f))
                 }
             }

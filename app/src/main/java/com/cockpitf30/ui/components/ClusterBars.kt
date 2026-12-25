@@ -1,16 +1,12 @@
 package com.cockpitf30.ui.components
 
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -123,29 +119,3 @@ internal fun DrawScope.drawMark(g: GeoPx, tm: TextMeasurer, text: String, fracti
     drawText(label, color = c, topLeft = Offset(center - label.size.width / 2f, cy - hh), shadow = if (day) null else LabelShadow)
 }
 
-/**
- * iDrive Lux: combustible dentro del panel, paralelo al borde interior de la franja (sigue su
- * ángulo) y acabando por encima del borde inferior del panel, sin salirse de ninguna línea.
- */
-internal fun DrawScope.drawLuxFuelBar(g: GeoPx, fraction: Float?) {
-    val yTop = g.ym + g.dp(34f)
-    // Con la imagen fija va dentro de la pantalla interior, paralela a su borde y sin tocar el marco.
-    val yBottom = g.fm.panelBox.bottom - g.dp(30f)
-    val x = { y: Float -> (g.fm.at(FrameImageData.panelLeft, y) ?: g.fm.panelBox.left) + g.dp(16f) }
-    val w = g.dp(7f)
-    fun seg(from: Float, to: Float) = Path().also { g.trace(it, from, to, true, x) { px, py -> Offset(px, py) } }
-    drawPath(seg(yBottom, yTop), Color.White.copy(alpha = 0.14f), style = Stroke(w, cap = StrokeCap.Round))
-    if (fraction != null && fraction > 0f) {
-        val f = fraction.coerceIn(0f, 1f)
-        val yFill = yBottom - (yBottom - yTop) * f
-        val low = f < 0.15f
-        drawPath(
-            seg(yBottom, yFill),
-            Brush.verticalGradient(
-                if (low) listOf(Color(0xFFFFB347), Color(0xFFE5533D)) else listOf(Color.White, Color(0xFFBFD6EE)),
-                startY = yFill, endY = yBottom,
-            ),
-            style = Stroke(w, cap = StrokeCap.Round),
-        )
-    }
-}
