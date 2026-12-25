@@ -386,7 +386,9 @@ fun ClusterStrip(state: VehicleState, status: SourceStatus, modifier: Modifier =
             // 1.0.129: de día el mapa es claro y las cifras blancas no se leían encima: allí van oscuras.
             val overMap by remember { derivedStateOf { page.value > 0.5f } }
             val onLight = overMap && com.cockpitf30.ui.theme.Cockpit.Light
-            TabValue(shownSpeed?.toString() ?: "--", "km/h", Modifier.weight(1f), alignEnd = false, glow = SpeedGlow, intensity = speedGlow, onLight = onLight, below = { RoadNote(onLight) })
+            // En la vista Athoox sus fichas (con la pendiente) ocupan el sitio de la nota de carretera.
+            val athosView by remember { derivedStateOf { page.value < -0.4f } }
+            TabValue(shownSpeed?.toString() ?: "--", "km/h", Modifier.weight(1f), alignEnd = false, glow = SpeedGlow, intensity = speedGlow, onLight = onLight, below = { if (!athosView) RoadNote(onLight) })
             Spacer(Modifier.weight(1.5f))
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))

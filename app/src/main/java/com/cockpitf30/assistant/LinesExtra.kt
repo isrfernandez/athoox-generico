@@ -76,7 +76,7 @@ object LinesExtra {
         "Antes era indeciso. Ahora no lo tengo claro.",
         "Tengo un perro que se llama Cinco. Cuando lo llamo vienen cuatro más.",
         // Nuevos (sin repetir los de Lines)
-        "¿Qué le dice una bujía a otra? Tú y yo hacemos chispas. Bueno, en un diésel no, pero queda bonito.",
+        "¿Qué le dice una bujía a otra? Tú y yo hacemos chispas. Bueno, si no es un diésel.",
         "Mi coche tiene tantos sensores que el otro día me avisó de que estaba triste. Era el sensor de lluvia.",
         "¿Por qué el depósito nunca guarda secretos? Porque siempre acaba vaciándose.",
         "¿Qué le dice el volante al conductor? Contigo siempre doy la vuelta.",
@@ -153,7 +153,6 @@ object LinesExtra {
         "España tiene una de las redes de autopistas y autovías más largas de Europa: más de diecisiete mil kilómetros.",
         "El kilómetro cero de las carreteras radiales españolas está en la Puerta del Sol de Madrid, marcado con una placa en el suelo.",
         "Las carreteras nacionales radiales de España van numeradas en el sentido de las agujas del reloj: la uno va hacia Irún y la seis hacia Galicia.",
-        // BMW
         // Ciencia y naturaleza
         "La luz del Sol tarda unos ocho minutos y veinte segundos en llegar a la Tierra.",
         "Un rayo puede calentar el aire a unos treinta mil grados, cinco veces más que la superficie del Sol.",
@@ -230,7 +229,7 @@ object LinesExtra {
         "No dejes para mañana lo que puedas hacer hoy. Menos repostar a precio caro, eso sí que se puede dejar.",
         "Donde fueres, haz lo que vieres.",
         "Despacito y buena letra.",
-        "Vísteme despacio, que tengo prisa. Napoleón lo decía, y no conducía un diésel.",
+        "Vísteme despacio, que tengo prisa. Napoleón lo decía, y no conducía.",
         "El camino se hace al andar. Lo dijo Antonio Machado: caminante, no hay camino.",
         "La vida es lo que pasa mientras estás ocupado haciendo otros planes. John Lennon.",
         "Lo importante no es el destino, sino el viaje.",
@@ -325,7 +324,7 @@ object LinesExtra {
             "Tienes razón. Venga, vamos a darle a la lengua. A la mía, que la tuya mira la carretera.",
         ),
         "rivals" to listOf(
-            "Ellos saben más cosas. Yo sé dónde están los radares y cuánto gasoil te queda. Tú decides qué es más útil a ciento veinte.",
+            "Ellos saben más cosas. Yo sé dónde están los radares y qué gasolinera sale más barata. Tú decides qué es más útil a ciento veinte.",
             "No hablo mal de la competencia. Bueno, un poco: ninguno de ellos ha visto tu coche por dentro.",
             "Son buenos en lo suyo. Pero ninguno se sienta contigo en el coche todos los días.",
             "Me llevo bien con todos. Sobre todo cuando no están.",
@@ -348,7 +347,7 @@ object LinesExtra {
         "dream" to listOf(
             "Sueño con una autopista sin radares. Luego me despierto y te aviso de todos.",
             "Me gustaría conducir yo un día. Solo uno. Por probar.",
-            "Mi sueño es que nunca te quedes sin gasoil. Por eso te lo recuerdo tanto.",
+            "Mi sueño es que nunca te quedes sin gasolinera cerca. Por eso las vigilo tanto.",
             "Los robots no soñamos. Pero si pudiera, soñaría con carreteras de montaña.",
         ),
         "fear" to listOf(
@@ -372,7 +371,7 @@ object LinesExtra {
         "plans" to listOf(
             "Yo propongo carretera de curvas, buena música y una parada para comer. Lo de siempre, pero bien hecho.",
             "Lo que tú digas. Yo voy donde vaya el coche.",
-            "Una escapada. Dime un destino y te digo cuánto gasoil necesitamos.",
+            "Una escapada. Dime un destino y te pongo la ruta.",
             "Para planes tengo poca imaginación y mucha logística. Tú pones la idea y yo los números.",
         ),
         "longtrip" to listOf(
@@ -417,7 +416,7 @@ object LinesExtra {
             "Mi día ha sido intenso: he contado curvas, he vigilado radares y te he aguantado. Lo mejor, lo último.",
             "Bien. Aunque mi día empieza cuando tú arrancas el coche. Antes estaba durmiendo en la radio.",
             "Tranquilo. Ni un atasco en mi agenda. ¿Y el tuyo qué tal?", "Como siempre: mucha carretera y poco café. ¿Y tú?",
-            "Productivo. He calculado la autonomía unas mil veces. ¿Y el tuyo?",
+            "Productivo. He contado los satélites unas mil veces. ¿Y el tuyo?",
         ),
         "whatdoing" to listOf(
             "Vigilar la carretera, contar kilómetros y esperar a que me hables. Lo normal.", "Estaba pensando en un chiste. No te lo cuento hasta que esté perfecto.",
@@ -479,7 +478,7 @@ object LinesExtra {
         ),
         "cheer" to listOf(
             "Eres de las pocas personas que me hablan con educación. Eso dice mucho de ti.", "Lo estás haciendo muy bien. Aunque no sepa qué, seguro que muy bien.",
-            "Hoy es un buen día para que te salgan las cosas bien. Lo dicen mis cálculos.", "Si fueras un coche, serías un deportivo. Y con buena autonomía.",
+            "Hoy es un buen día para que te salgan las cosas bien. Lo dicen mis cálculos.", "Si fueras un coche, serías un deportivo. Y con buen maletero.",
             "Ánimo. Las cuestas arriba también se acaban, y luego viene la bajada.", "Tienes una sonrisa que se ve hasta en el retrovisor. O eso imagino.",
             "Cualquier problema es más pequeño después de un buen viaje y un buen café.",
         ),

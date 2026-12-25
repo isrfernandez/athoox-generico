@@ -345,35 +345,10 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_TRIP_LAST, null)
         set(value) = prefs.edit().putString(KEY_TRIP_LAST, value).apply()
 
-    /** Capacidad del depósito para estimar el consumo: 57 l (F30 diésel). */
+    /** Capacidad del depósito para estimar el consumo: 50 l, un turismo medio. Solo cuenta si una fuente da el nivel (OBD-II). */
     var tankLiters: Float
-        get() = prefs.getFloat(KEY_TANK, 57f)
+        get() = prefs.getFloat(KEY_TANK, 50f)
         set(value) = prefs.edit().putFloat(KEY_TANK, value).apply()
-
-    /** Pedir a la caja CAN la velocidad y las rpm cada 100 ms (la app de la radio lo hace cada 500 ms). */
-    var canAskSpeed: Boolean
-        get() = prefs.getBoolean(KEY_CAN_ASK_SPEED, true)
-        set(value) = prefs.edit().putBoolean(KEY_CAN_ASK_SPEED, value).apply()
-
-    /** Cada cuánto se piden velocidad y rpm a la caja CAN, en ms (1.0.122: se puede probar más rápido). */
-    var canQueryMs: Int
-        get() = prefs.getInt("can_query_ms", 100)
-        set(value) = prefs.edit().putInt("can_query_ms", value).apply()
-
-    /** Sonido deportivo por los altavoces: índice de EngineSound.Style (0 apagado). */
-    var engineSound: Int
-        get() = prefs.getInt("engine_sound", 0)
-        set(value) = prefs.edit().putInt("engine_sound", value).apply()
-
-    /** Intensidad del sonido deportivo, 10..100. */
-    var engineSoundLevel: Int
-        get() = prefs.getInt("engine_sound_level", 50)
-        set(value) = prefs.edit().putInt("engine_sound_level", value).apply()
-
-    /** Petardeo al soltar gas con el sonido deportivo. */
-    var engineSoundPops: Boolean
-        get() = prefs.getBoolean("engine_sound_pops", false)
-        set(value) = prefs.edit().putBoolean("engine_sound_pops", value).apply()
 
     /** Trayectos terminados (ver TripHistory), en JSON. */
     var tripHistory: String?
@@ -381,7 +356,7 @@ class AppSettings(context: Context) {
         set(value) = prefs.edit().putString("trip_history", value).apply()
 
     /**
-     * Cuentakilómetros propio, en metros: la caja CAN no manda el del coche. Lo pone el conductor
+     * Cuentakilómetros propio, en metros: sin conexión con el coche no se puede leer el suyo. Lo pone el conductor
      * una vez en Mantenimiento y la app le suma lo que recorre. null = sin poner.
      */
     var odometerM: Long?
@@ -473,10 +448,6 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("mini_cockpit_compact", false)
         set(value) = prefs.edit().putBoolean("mini_cockpit_compact", value).apply()
 
-    var shiftIndicator: Boolean
-        get() = prefs.getBoolean("shift_indicator", true)
-        set(value) = prefs.edit().putBoolean("shift_indicator", value).apply()
-
     /** Saludo del asistente al arrancar (tiempo, autonomía, radares y mantenimiento). */
     var briefing: Boolean
         get() = prefs.getBoolean("briefing", true)
@@ -547,7 +518,6 @@ class AppSettings(context: Context) {
         set(value) = prefs.edit().putBoolean("radio_duck_nav", value).apply()
 
     private companion object {
-        const val KEY_CAN_ASK_SPEED = "can_ask_speed"
         const val KEY_ASSISTANT = "assistant_enabled"
         const val KEY_ASSISTANT_TTS = "assistant_tts"
         const val KEY_ASSISTANT_ROBOT = "assistant_robot_voice"

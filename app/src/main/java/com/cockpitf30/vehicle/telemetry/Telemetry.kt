@@ -312,6 +312,11 @@ object Telemetry {
         var descent = s.descentM
         var slopePct = s.slopePct
         if (alt != null) {
+            // Un salto de altitud no es una cuesta: con él salía +30 % y la potencia se disparaba. Se empieza de cero.
+            if (baroAlt == null && altSmooth?.let { TelemetryMath.isAltitudeJump(it, alt) } == true) {
+                altSmooth = null; climbRef = null; slopePct = null; lastProfileM = -1f
+                profile = emptyList()
+            }
             altSmooth = altSmooth?.let { it + (alt - it) * (if (baroAlt != null) 0.3f else 0.08f) } ?: alt
             val sm = altSmooth!!
             val hyst = if (baroAlt != null) 1.5f else 4f

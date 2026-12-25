@@ -166,13 +166,13 @@ object DemoTour {
             delay(500)
             VoiceAssistant.demoPassengerTalk()
         },
-        Step(Screen.HOME, "Inicio · coche", "Barras metálicas de velocidad y vueltas: cobre, cobre rosado y rojo según subes. Marcha, consejo de cambio y la ficha de mantenimiento o ITV.", 7, clusterPage = 0),
+        Step(Screen.HOME, "Inicio · coche", "Barras metálicas: velocidad por GPS a la izquierda y potencia estimada a la derecha; cobre, cobre rosado y rojo según subes. Abajo, la ficha de mantenimiento o ITV.", 7, clusterPage = 0),
         Step(Screen.HOME, "Inicio · mapa", "Mapa propio con la ruta por la Castellana, girando con la marcha; se aleja solo al ir más rápido.", 6, clusterPage = 1),
         Step(Screen.HOME, "Inicio · tarjetas", "Tiempo, radio, viaje, gasolineras, rendimiento, turismo, juego… Cada tarjeta abre su pantalla.", 5, clusterPage = 1),
         Step(Screen.HOME, "Pantalla completa", "Otro diseño (Ajustes › Diseño de la pantalla): sin la fila de tarjetas, el cuadro ocupa toda la altura y se ve más grande.", 5,
             clusterPage = -1, layout = HomeLayout.FULL),
         Step(Screen.CARDS, "Pantalla completa · tarjetas", "Con Home (o diciendo «menú») se abren las tarjetas en grande; Home vuelve al cuadro.", 6, layout = HomeLayout.FULL),
-        Step(Screen.HOME, "Barra lateral", "Mantén pulsado un botón y arrástralo (o OK mantenido y ruleta) para cambiar el orden. La demo no lo guarda.", 7, clusterPage = 1) {
+        Step(Screen.HOME, "Barra lateral", "Mantén pulsado un botón y arrástralo para cambiar el orden. La demo no lo guarda.", 7, clusterPage = 1) {
             delay(800)
             val id = SidebarMove.order?.invoke()?.lastOrNull() ?: return@Step
             SidebarMove.start?.invoke(id)
@@ -202,7 +202,7 @@ object DemoTour {
             delay(400)
             VoiceAssistant.demoAsk(ASK_SLEEP)
         },
-        Step(Screen.TRIP, "Viaje", "Ordenador de a bordo: viaje actual y anteriores, distancia, velocidad y tiempo.", 8, hold = false) {
+        Step(Screen.TRIP, "Viaje", "Viaje actual y anteriores, distancia, velocidad y tiempo.", 8, hold = false) {
             delay(3000)
             caption("Al llegar sale el resumen del trayecto con la nota de eficiencia y la semana.")
             TripComputer.showSummary()
@@ -282,7 +282,7 @@ object DemoTour {
             VoiceAssistant.demoAsk(ASK_PASSENGER_BYE)
         },
         Step(Screen.CONNECTIONS, "Conexiones", "Wi-Fi, Bluetooth, cobertura de la SIM 4G y GPS sin salir de Athoox: conectar, emparejar y ver la señal.", 4),
-        Step(Screen.MAINTENANCE, "Mantenimiento", "Aceite, frenos, ITV y demás avisos con los kilómetros que faltan.", 4),
+        Step(Screen.MAINTENANCE, "Mantenimiento", "Aceite, filtro, neumáticos e ITV, con los kilómetros que faltan.", 4),
         Step(Screen.APPS, "Apps", "Todas las apps de la radio, en grupos y en el orden que quieras.", 3),
         Step(Screen.PERFORMANCE, "Rendimiento · modo Sport", "Paleta roja, potencia estimada, G-meter, altitud y cronómetro automático.", 27, mode = DriveMode.SPORT) {
             caption("Primero, parado: con 1 s quieto el cronómetro queda armado.")
@@ -301,7 +301,7 @@ object DemoTour {
             DemoDrive.target = 40f
         },
         Step(Screen.HOME, "Modo Sport · Inicio", "El Inicio con la paleta Sport; se elige en Rendimiento o por voz («modo sport»).", 5, mode = DriveMode.SPORT, clusterPage = 0),
-        Step(Screen.HOME, "Modo Night", "Ámbar y más apagado: se pone solo al anochecer, en túneles o con los faros.", 5, mode = DriveMode.NIGHT, clusterPage = -1),
+        Step(Screen.HOME, "Modo Night", "Ámbar y más apagado: se pone solo al anochecer o, si la radio tiene sensor de luz, en los túneles.", 5, mode = DriveMode.NIGHT, clusterPage = -1),
         Step(Screen.HOME, "Modo diurno", "Fondos claros y letra oscura para leer a pleno sol.", 5, mode = DriveMode.NORMAL, daylight = true, clusterPage = 1),
         Step(Screen.FUEL, "Modo diurno · Gasolineras", "Todas las pantallas tienen el tema diurno.", 4, mode = DriveMode.NORMAL, daylight = true),
         // Ajustes: un repaso rápido de cada sección.

@@ -181,7 +181,8 @@ fun Sidebar(items: List<SideItem>, modifier: Modifier = Modifier) {
     // Nunca se queda «cogido»: si en 8 s no se mueve, o el foco sale de la barra (iDrive), se suelta
     // guardando lo que se haya movido. Antes, a veces el primer botón se quedaba temblando sin fin.
     androidx.compose.runtime.LaunchedEffect(moving, order) {
-        if (moving == null || touchDrag) return@LaunchedEffect
+        // En la demo no: ella mueve el botón y lo devuelve sin guardar, con pausas más largas.
+        if (moving == null || touchDrag || DemoTour.running) return@LaunchedEffect
         var waited = 0L
         while (waited < 8_000L) {
             kotlinx.coroutines.delay(250); waited += 250

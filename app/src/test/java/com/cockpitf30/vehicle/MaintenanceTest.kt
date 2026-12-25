@@ -16,10 +16,10 @@ class MaintenanceTest {
     @Test fun oilOkThenSoonThenDue() {
         val r = ServiceRecord(100_000, daysAgo(30))
         assertEquals(ServiceLevel.OK, Maintenance.status(ServiceItem.OIL, r, 110_000, null, now, zone).level)
-        val soon = Maintenance.status(ServiceItem.OIL, r, 124_000, null, now, zone)
+        val soon = Maintenance.status(ServiceItem.OIL, r, 114_000, null, now, zone)
         assertEquals(ServiceLevel.SOON, soon.level)
         assertEquals(1_000, soon.kmLeft)
-        assertEquals(ServiceLevel.DUE, Maintenance.status(ServiceItem.OIL, r, 125_500, null, now, zone).level)
+        assertEquals(ServiceLevel.DUE, Maintenance.status(ServiceItem.OIL, r, 115_500, null, now, zone).level)
     }
 
     @Test fun tyresDueByDate() {
@@ -37,7 +37,7 @@ class MaintenanceTest {
 
     @Test fun spokenListsDueAndSoon() {
         val list = listOf(
-            Maintenance.status(ServiceItem.OIL, ServiceRecord(100_000, daysAgo(30)), 124_000, null, now, zone),
+            Maintenance.status(ServiceItem.OIL, ServiceRecord(100_000, daysAgo(30)), 114_000, null, now, zone),
             Maintenance.status(ServiceItem.ITV, null, null, today.minusDays(2), now, zone),
         )
         val s = Maintenance.spoken(list)!!

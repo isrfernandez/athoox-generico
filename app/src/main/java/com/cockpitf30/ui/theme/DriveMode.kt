@@ -203,7 +203,7 @@ object DriveModes {
     var selected by mutableStateOf(DriveMode.NORMAL)
         private set
 
-    /** Está oscuro (anochecer, túnel o faros encendidos): con Normal elegido se pasa a Night solo. */
+    /** Está oscuro (anochecer o poca luz): con Normal elegido se pasa a Night solo. */
     var dark: Boolean
         get() = darkState
         set(value) {
@@ -230,10 +230,6 @@ object DriveModes {
 
     /** Si Night se pone solo cuando está oscuro. */
     var autoNight by mutableStateOf(true)
-        private set
-
-    /** Si los faros encendidos (túneles) también cuentan como oscuro. */
-    var nightWithHeadlights by mutableStateOf(true)
         private set
 
     /** Modo y tema diurno impuestos por el modo demo (null = los del conductor). No se guardan. */
@@ -311,7 +307,6 @@ object DriveModes {
         selected = DriveMode.NORMAL
         nightOverridden = false
         autoNight = prefs.getBoolean(KEY_AUTO_NIGHT, true)
-        nightWithHeadlights = prefs.getBoolean(KEY_NIGHT_LIGHTS, true)
         dayTheme = runCatching { DayTheme.valueOf(prefs.getString(KEY_DAY_THEME, null) ?: "") }.getOrDefault(DayTheme.AUTO)
         textSize = runCatching { TextSize.valueOf(prefs.getString(KEY_TEXT_SIZE, null) ?: "") }.getOrDefault(TextSize.LARGE)
         homeLayout = runCatching { HomeLayout.valueOf(prefs.getString(KEY_HOME_LAYOUT, null) ?: "") }.getOrDefault(HomeLayout.CLASSIC)
@@ -346,15 +341,9 @@ object DriveModes {
         prefs(context).edit().putBoolean(KEY_AUTO_NIGHT, on).apply()
     }
 
-    fun setNightWithHeadlights(context: Context, on: Boolean) {
-        nightWithHeadlights = on
-        prefs(context).edit().putBoolean(KEY_NIGHT_LIGHTS, on).apply()
-    }
-
     private fun prefs(context: Context) = context.getSharedPreferences("cockpit", Context.MODE_PRIVATE)
     private const val KEY_MODE = "drive_mode"
     private const val KEY_AUTO_NIGHT = "auto_night"
-    private const val KEY_NIGHT_LIGHTS = "night_headlights"
     private const val KEY_DAY_THEME = "day_theme"
     private const val KEY_TEXT_SIZE = "text_size"
     private const val KEY_UI_STYLE = "ui_style"

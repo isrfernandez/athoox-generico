@@ -98,4 +98,12 @@ class TripMathTest {
         assertEquals(t, back)
         assertFalse(back!!.finished)
     }
+
+    @Test
+    fun maxSpeedComesFromMeasuredSpeed() {
+        // Entre medidas la velocidad se estima y puede pasarse un poco: el máximo es lo que midió el GPS.
+        val t = TripMath.step(TripMath.begin(TripInput(0, 118)), TripInput(1_000, 125, measuredKmh = 120))
+        assertEquals(120, t.maxSpeedKmh)
+        assertEquals(125, TripMath.step(TripMath.begin(TripInput(0, 118)), TripInput(1_000, 125)).maxSpeedKmh)
+    }
 }

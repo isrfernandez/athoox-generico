@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Athoox</string>
-    <string name="channel_name">Datos del vehículo</string>
-    <string name="notif_title">Leyendo datos del coche</string>
+    <string name="channel_name">Velocidad y ubicación</string>
+    <string name="notif_title">Athoox en marcha</string>
 </resources>

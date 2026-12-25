@@ -336,7 +336,9 @@ private fun DrawScope.dial(
     }
     // Cifras.
     val vt = tm.measure(value, big)
-    val tt = tm.measure(title, unit.copy(fontSize = unit.fontSize * 0.8f, letterSpacing = 3.sp))
+    // Los rótulos largos («VELOCIDAD»), más apretados: pisaban las cifras de la escala.
+    val long = title.length > 8
+    val tt = tm.measure(title, unit.copy(fontSize = unit.fontSize * if (long) 0.72f else 0.8f, letterSpacing = if (long) 1.sp else 3.sp))
     drawText(tt, Cockpit.TextDim, Offset(c.x - tt.size.width / 2, c.y - vt.size.height / 2 - tt.size.height + 4.dp.toPx()))
     drawText(vt, Cockpit.Ink, Offset(c.x - vt.size.width / 2, c.y - vt.size.height / 2))
     val ut = tm.measure(unitText, unit)
@@ -365,17 +367,11 @@ private fun ModePanel(first: FocusRequester, modifier: Modifier) {
         }
         val night = when {
             !DriveModes.autoNight -> "Night automático: no"
-            DriveModes.nightWithHeadlights -> "Night solo: anochecer y faros"
             else -> "Night solo: al anochecer"
         }
         FocusTile(
             onClick = {
-                // No → anochecer y faros → solo anochecer → no.
-                when {
-                    !DriveModes.autoNight -> { DriveModes.setAutoNight(ctx, true); DriveModes.setNightWithHeadlights(ctx, true) }
-                    DriveModes.nightWithHeadlights -> DriveModes.setNightWithHeadlights(ctx, false)
-                    else -> DriveModes.setAutoNight(ctx, false)
-                }
+                DriveModes.setAutoNight(ctx, !DriveModes.autoNight)
             },
             modifier = Modifier.fillMaxWidth().height(54.dp),
         ) {

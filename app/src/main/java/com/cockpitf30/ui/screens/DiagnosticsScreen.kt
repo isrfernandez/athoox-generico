@@ -250,7 +250,7 @@ fun DiagnosticsScreen() {
                 }
             }
             item {
-                DiagCard("Eventos de entrada (gira la ruleta y pulsa botones)") {
+                DiagCard("Eventos de entrada (mando, volante o teclado)") {
                     if (input.isEmpty()) Info("Ninguno todavía")
                     input.forEach { Mono(it) }
                 }

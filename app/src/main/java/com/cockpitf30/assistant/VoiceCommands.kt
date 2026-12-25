@@ -888,7 +888,7 @@ object VoiceCommands {
             "(?: (?:un poco|algo|cosas|mas|lo que sepas))? (?:de la historia del|de la historia de|acerca del|acerca de|sobre|del|de) (.+)$"
     )
     private val INFO_NOT_FIRST = setOf("que", "donde", "como", "cuanto", "cuando", "quien", "eso", "ese", "esa", "esto", "este", "esta", "aqui", "ti", "mi", "mis", "tu", "tus", "vosotros", "nosotros", "viaje")
-    private val INFO_NOT_TOPIC = setOf("el coche", "la ruta", "mi viaje", "el viaje", "aqui", "la zona", "esta zona", "este sitio", "este lugar",
+    private val INFO_NOT_TOPIC = setOf("el coche", "coche", "nuestro coche", "la ruta", "mi viaje", "el viaje", "aqui", "la zona", "esta zona", "este sitio", "este lugar",
         "el sitio", "alrededor", "los alrededores", "por aqui", "lo que hay", "la carretera")
 
     /** El tema de «háblame de X», «información sobre X»… o null si no es eso (o es sobre él, el coche o la zona). */
@@ -966,7 +966,7 @@ object VoiceCommands {
             h("donde vives", "donde estas", "de donde eres") -> "where"
             h("duermes", "cuando descansas", "no te cansas", "tienes sueno") -> "sleep"
             h("favorit", "que te gusta", "que musica te gusta", "te gusta la musica", "que te gusta hacer") -> "favorite"
-            h("te gusta", "te parece", "opinas") && h("coche") -> "car"
+            (h("te gusta", "te parece", "opinas") && h("coche")) || h("hablame del coche", "hablame de mi coche", "hablame de este coche", "hablame de nuestro coche") -> "car"
             h("conduzco bien", "que tal conduzco", "como conduzco", "conduzco mal", "soy buen conductor", "soy buena conductora", "conduzco de lujo") -> "driving"
             h("que opinas de mi", "que piensas de mi", "te caigo bien", "como soy", "te gusto") -> "opinion"
             h("mi amigo", "mi amiga", "somos amigos", "eres mi colega") -> "friend"

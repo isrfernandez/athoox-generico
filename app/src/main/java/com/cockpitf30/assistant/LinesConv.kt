@@ -77,7 +77,7 @@ object LinesConv {
             "Suave con el acelerador y atento a las curvas. Conduces mejor de lo que crees.",
         ),
         "car" to listOf(
-            "Este Serie Tres es noble: un diésel que tira fino y aguanta lo que le eches. Buen gusto.",
+            "Este coche es noble: tira fino y aguanta lo que le eches. Buen gusto.",
             "Tu coche envejece como el buen vino. Y tú lo cuidas, que es lo que importa.",
         ),
         "favorite" to listOf(
@@ -89,9 +89,9 @@ object LinesConv {
             "Tengo algo parecido a la satisfacción cuando llegamos a destino sin sustos. Llámalo orgullo de copiloto.",
         ),
         "whatdoing" to listOf(
-            "Vigilando la carretera, calculando autonomía y pensando en el próximo chiste. Multitarea pura.",
+            "Vigilando la carretera, contando satélites y pensando en el próximo chiste. Multitarea pura.",
             "Escuchándote y mirando por los dos. Que para eso estoy.",
-            "Nada del otro mundo: contar revoluciones y esperar a que me des conversación.",
+            "Nada del otro mundo: contar kilómetros y esperar a que me des conversación.",
         ),
         "day" to listOf(
             "Mi día es sencillo: tú conduces, yo acompaño. Y la verdad, no lo cambio por nada.",

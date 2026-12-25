@@ -11,7 +11,6 @@ import kotlin.math.sin
 
 /**
  * Decide si está oscuro para poner el modo Night solo. Mira, por este orden:
- * - los faros: si la caja CAN dice que van encendidos (túnel o anochecer con luces en AUTO);
  * - el sensor de luz de la radio, si tiene;
  * - la altura del sol en la posición del coche (sin internet: cálculo astronómico).
  * Para salir de Night espera un poco, así no parpadea entre farolas o a la salida de un túnel corto.
@@ -30,16 +29,15 @@ object NightDetector {
     private var luxDark = false
 
     /**
-     * [headlights] estado de los faros (null = la caja no lo dice), [lux] luz ambiente si hay sensor,
+     * [lux] luz ambiente si hay sensor,
      * [lat]/[lon] posición o null. Devuelve si está oscuro y lo deja en [DriveModes.dark].
      */
-    fun update(headlights: Boolean?, lux: Float?, lat: Double?, lon: Double?, useHeadlights: Boolean, now: ZonedDateTime = ZonedDateTime.now()): Boolean {
+    fun update(lux: Float?, lat: Double?, lon: Double?, now: ZonedDateTime = ZonedDateTime.now()): Boolean {
         if (lux != null) luxDark = if (luxDark) lux < LUX_LIGHT else lux < LUX_DARK
         if (lat != null && lon != null) DriveModes.rememberPlace(lat, lon)
         val sunDark = if (lat != null && lon != null) sunElevation(lat, lon, now) < SUN_DARK_DEG
         else now.hour >= 21 || now.hour < 7
         val why = when {
-            useHeadlights && headlights == true -> "faros encendidos"
             lux != null && luxDark -> "poca luz (%.0f lux)".format(lux)
             sunDark -> if (lat != null) "sol bajo el horizonte" else "hora (sin posición)"
             else -> null

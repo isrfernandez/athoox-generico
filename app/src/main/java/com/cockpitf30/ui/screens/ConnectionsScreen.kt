@@ -321,7 +321,7 @@ private fun WifiPanel(w: WifiState) {
             }
         } else if (w.enabled == false) {
             Text("El Wi-Fi está apagado", style = MaterialTheme.typography.headlineSmall)
-            Note("Android 10 no deja a las apps encenderlo: «Encender» abre el interruptor de la radio y vuelves aquí.")
+            Note("Android no deja a las apps encenderlo: «Encender» abre el interruptor de la radio y vuelves aquí.")
         }
         val pick = picked
         if (pick != null) {
@@ -409,7 +409,7 @@ private fun BtPanel(b: BtState) {
     val capi = remember { com.cockpitf30.system.Profiles.current(ctx).capi }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PanelTitle(
-            when (b.source) { BtSource.RADIO -> "Bluetooth de la radio"; BtSource.ANDROID -> "Bluetooth"; BtSource.NONE -> "Bluetooth" },
+            "Bluetooth",
             accent = accent,
             trailing = {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -424,7 +424,7 @@ private fun BtPanel(b: BtState) {
         )
         if (b.source == BtSource.NONE) {
             Text("No llego al Bluetooth de la radio", style = MaterialTheme.typography.headlineSmall)
-            Note("Ni el servicio del coche ni Android responden. «Ajustes Android» abre el Bluetooth de Android; «App de la radio», la de serie.")
+            Note("Android no responde. Muchas radios llevan el Bluetooth en su propia app: ábrela con «App de la radio», o prueba en «Ajustes Android».")
             return@Column
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -453,7 +453,7 @@ private fun BtPanel(b: BtState) {
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize(), contentPadding = PaddingValues(4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item(span = { GridItemSpan(maxLineSpan) }) { PanelTitle("Emparejados", accent = accent) }
             if (b.paired.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Note(if (b.source == BtSource.RADIO) "La radio aún no ha dado su lista. Si tienes móviles emparejados, aparecen en unos segundos." else "Ninguno todavía.")
+                Note("Ninguno todavía.")
             }
             items(b.paired, key = { "p" + (it.addr ?: it.name) }) { d -> DevTile(d, accent) { picked = d } }
             item(span = { GridItemSpan(maxLineSpan) }) { PanelTitle(if (b.searching) "Cerca · buscando…" else "Cerca", accent = accent) }

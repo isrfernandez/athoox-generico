@@ -305,7 +305,7 @@ internal fun MiniCockpitBar(
                 Text("km/h", style = numeric(16, FontWeight.Medium), color = Cockpit.TextDim, modifier = Modifier.padding(top = 14.dp))
             }
             if (!compact) {
-                // Sin marcha ni rpm: autonomía, radar y gasolinera más cercana.
+                // Radar y gasolinera más cercana; la autonomía, solo si una fuente la da (OBD-II, más adelante).
                 car.rangeKm?.let { Stat(it.toString(), "km", "AUTONOMÍA") }
                 val ahead = cams.ahead
                 if (ahead != null) RadarChip(radarDistance(ahead.meters), ahead.camera.maxspeed)

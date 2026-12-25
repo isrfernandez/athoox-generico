@@ -80,7 +80,7 @@ data class WifiState(
 
 data class BtDev(val name: String, val addr: String?, val connected: Boolean = false)
 
-enum class BtSource { RADIO, ANDROID, NONE }
+enum class BtSource { ANDROID, NONE }
 
 data class BtState(
     val source: BtSource = BtSource.NONE,

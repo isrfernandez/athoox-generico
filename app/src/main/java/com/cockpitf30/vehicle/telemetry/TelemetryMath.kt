@@ -49,6 +49,13 @@ object TelemetryMath {
         return if (den < 1e-6f) null else num / den
     }
 
+    /**
+     * ¿Es un salto del GPS (posición recién fijada, salida de un túnel) y no una cuesta? El filtro de la
+     * altitud va un par de segundos por detrás: ni a 130 km/h por un 15 % llega a separarse tanto.
+     */
+    fun isAltitudeJump(smooth: Float, measured: Float): Boolean = kotlin.math.abs(measured - smooth) > ALT_JUMP_M
+    const val ALT_JUMP_M = 25f
+
     /** Vector de 3 componentes. */
     data class V3(val x: Float, val y: Float, val z: Float) {
         operator fun minus(o: V3) = V3(x - o.x, y - o.y, z - o.z)

@@ -25,14 +25,16 @@ import com.cockpitf30.ui.theme.Cockpit
 
 /**
  * 1.0.130: un diálogo es otra ventana y Compose le pone la densidad de la radio (320 dpi), no la del
- * lienzo de 1920x720 de la app: todo salía al doble de tamaño y cortado. Aquí se le devuelve la de la app
+ * lienzo de 1920x720 de la app: todo salía al doble de tamaño y cortado. Aquí se le devuelve la de la app.
  * Plazos y calendario de Mantenimiento están medidos para una ventana de 360 dp de alto: van a [scale] 2.
  */
 @Composable
 fun ScaledDialog(onDismissRequest: () -> Unit, properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false), scale: Float = 1f, content: @Composable () -> Unit) {
     val density = LocalDensity.current
+    // La del lienzo, no la de quien lo abre: el calendario sale desde Plazos (ya a 2) y se ponía a 4.
+    val base = com.cockpitf30.ui.theme.appliedDesignDensity.takeIf { it > 0f } ?: density.density
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
-        CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density * scale, density.fontScale), LocalContentColor provides Cockpit.Text, content = content)
+        CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(base * scale, density.fontScale), LocalContentColor provides Cockpit.Text, content = content)
     }
 }
 

@@ -30,6 +30,8 @@ class UnderstandTest {
         assertNull(about("háblame de eso"))
         assertNull(about("cuéntame algo de la zona"))
         assertNull(about("háblame del coche"))
+        assertEquals(Command.Chat("car"), VoiceCommands.parse("háblame del coche"))
+        assertEquals("coche electrico", about("háblame del coche eléctrico"))
         // El tema es una orden por sí mismo: manda la orden.
         assertFalse(VoiceCommands.parse("dime algo del tiempo de mañana") is Command.InfoAbout)
         assertFalse(VoiceCommands.parse("dime de dónde sopla el viento") is Command.InfoAbout)

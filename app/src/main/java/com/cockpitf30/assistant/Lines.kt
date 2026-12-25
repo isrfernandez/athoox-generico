@@ -15,11 +15,11 @@ object Lines {
     val QUIPS: Map<String, List<String>> = mapOf(
         "open.fuel" to listOf(
             "Prometo no comentar tu consumo.", "Yo funciono con electricidad, por cierto.",
-            "El diésel no se echa solo. Todavía.", "Elige bien. Yo no puedo bajar a pagar.",
+            "El depósito no se llena solo. Todavía.", "Elige bien. Yo no puedo bajar a pagar.",
             "Mira los precios sin llorar, por favor.", "Si ves una de un euro el litro, avísame. Será un error.",
             "Lleno, por favor. Ah, no, que eso lo dices tú.", "Los precios suben solos. Las bajadas necesitan empujón.",
             "Recuerda: el depósito no es un pozo sin fondo.",
-            "Busca la barata. Tu cartera te lo agradecerá en silencio.", "Aquí está el menú del día. Plato único: diésel.",
+            "Busca la barata. Tu cartera te lo agradecerá en silencio.", "Aquí está el menú del día. Plato único: combustible.",
             "Mientras repostas, yo vigilo. No me iré a ninguna parte.",
         ),
         "open.vehicle" to listOf(
@@ -70,7 +70,7 @@ object Lines {
         ),
         "mode.sport" to listOf(
             "Agárrate. Yo ya lo estoy.", "Intenta no asustar a los peatones.", "Rojo. Como tus mejillas al ver el consumo.",
-            "El modo favorito de tu cuenta del gasoil.", "Respira hondo. Y frena a tiempo.",
+            "El modo favorito de tu gasolinera.", "Respira hondo. Y frena a tiempo.",
             "Prometo no gritar en las curvas.", "Recuerda que los radares también son deportistas.",
             "El motor sonríe. Tu cartera, no tanto.", "Modo valiente activado. Con prudencia, por favor.",
         ),
@@ -117,7 +117,7 @@ object Lines {
         "range" to listOf(
             "Suficiente para llegar. No para salir del sistema solar.", "Haz cuentas antes de presumir.",
             "No es infinito. Lo he consultado.", "Más que suficiente para un café. O dos.",
-            "Depende de tu pie derecho, claro.", "Con buena conducción, alguno más.", "El diésel rinde. Tú, procura no derrocharlo.",
+            "Depende de tu pie derecho, claro.", "Con buena conducción, alguno más.", "Lo que queda rinde. Tú, procura no derrocharlo.",
         ),
         "range.low" to listOf(
             "Yo de ti buscaría gasolinera. Ya.", "El depósito empieza a ponerse nervioso.",
@@ -162,7 +162,7 @@ object Lines {
             "Corto y cierro.", "Parte entregado. Vuelvo a mi puesto.", "Esto ha sido un servicio público.",
         ),
         "station.go" to listOf(
-            "Allí te espera el diésel.", "A llenar. Yo invito. Es broma.", "Ruta fijada. Llévate la cartera.",
+            "Allí te espera el surtidor.", "A llenar. Yo invito. Es broma.", "Ruta fijada. Llévate la cartera.",
             "Rumbo a la gasolinera. El depósito ya está contento.", "Repostar es de sabios.",
         ),
     )
@@ -416,7 +416,6 @@ object Lines {
 
     /** Curiosidades para «cuéntame una curiosidad», «dato curioso». Ciertas y cortas. */
     val FACTS: List<String> = LinesExtra.FACTS + LinesMore.FACTS + listOf(
-        "Tu Serie tres, la generación efe treinta, se fabricó entre dos mil once y dos mil diecinueve. Es de las más vendidas de la marca.",
         "Un motor diésel no tiene bujías de encendido: el gasóleo arde solo por la presión y el calor del aire comprimido.",
         "Rudolf Diesel presentó su motor en mil ochocientos noventa y siete. Lo pensó para funcionar incluso con aceite de cacahuete.",
         "El primer coche con motor de gasolina lo patentó Karl Benz en mil ochocientos ochenta y seis. Tenía tres ruedas.",

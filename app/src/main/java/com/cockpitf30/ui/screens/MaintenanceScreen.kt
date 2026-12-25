@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.cockpitf30.system.AppSettings
 import com.cockpitf30.ui.components.FocusTile
 import com.cockpitf30.ui.components.InitialFocus
+import com.cockpitf30.ui.components.ScaledDialog
 import com.cockpitf30.ui.components.TopBar
 import com.cockpitf30.ui.components.TriangleBackground
 import com.cockpitf30.ui.components.glassPanel
@@ -176,7 +177,8 @@ fun MaintenanceScreen() {
 /** Cuentakilómetros: tocar la cifra abre la edición; al guardar se cierra. */
 @Composable
 private fun OdometerPanel(odo: Long?, inline: Boolean, first: FocusRequester, onChange: () -> Unit) {
-    var editing by remember { mutableStateOf(odo == null) }
+    // Cerrada al entrar, también sin km puestos: si no, el teclado tapaba la pantalla nada más abrirla.
+    var editing by remember { mutableStateOf(false) }
     val field = remember { FocusRequester() }
     Row(
         if (inline) Modifier else Modifier.fillMaxWidth().glassPanel(16.dp).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -209,11 +211,13 @@ private fun OdometerPanel(odo: Long?, inline: Boolean, first: FocusRequester, on
                 modifier = (if (inline) Modifier.width(200.dp) else Modifier.weight(1f).widthIn(max = 240.dp)).focusRequester(field),
             )
             StepButton("Guardar", selected = parsed != null) { save() }
-            if (odo != null) StepButton("Cancelar") { editing = false }
+            StepButton("Cancelar") { editing = false }
         } else {
             if (!inline) Spacer(Modifier.weight(1f))
+            if (odo == null) StepButton("Poner km") { editing = true } else {
             StepButton("−100") { odo?.let { TripComputer.setOdometerKm((it - 100).coerceAtLeast(0)); onChange() } }
             StepButton("+100") { odo?.let { TripComputer.setOdometerKm(it + 100); onChange() } }
+            }
         }
     }
 }
@@ -357,8 +361,8 @@ internal fun PlazoContent(item: ServiceItem, settings: AppSettings, onDismiss: (
     run {
         Column(
             Modifier.widthIn(max = if (items.size > 1) 1100.dp else 620.dp).fillMaxWidth(0.94f)
-                // Nunca más alto que la pantalla (360 dp en la radio): lo que no quepa, se desliza.
-                .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.94f).dp)
+                // Nunca más alto que la pantalla (360 dp en una radio de 1920x720; va a escala 2): lo que no quepa, se desliza.
+                .heightIn(max = (com.cockpitf30.ui.theme.DesignCanvas.heightDp / 2f * 0.94f).dp)
                 .background(Cockpit.SurfaceHigh, RoundedCornerShape(20.dp))
                 .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -377,7 +381,7 @@ internal fun PlazoContent(item: ServiceItem, settings: AppSettings, onDismiss: (
                         var mo by remember { mutableIntStateOf(settings.serviceEveryMonths(it) ?: r.months.first) }
                         SliderRow("Cada ${thousands(km.toLong())} km", km, r.km) { v -> km = v; settings.setServiceEveryKm(it, v); onChange() }
                         SliderRow("o cada ${Maintenance.months(mo)}", mo, r.months) { v -> mo = v; settings.setServiceEveryMonths(it, v); onChange() }
-                        LastDoneEditor(it, settings, onChange)
+                        LastDoneEditor(it, settings, narrow = items.size > 1, onChange)
                     }
                 }
             }
@@ -390,7 +394,7 @@ internal fun PlazoContent(item: ServiceItem, settings: AppSettings, onDismiss: (
  * día, mes y año con − / +, km de 1.000 en 1.000, y «Borrar registro».
  */
 @Composable
-private fun LastDoneEditor(item: ServiceItem, settings: AppSettings, onChange: () -> Unit) {
+private fun LastDoneEditor(item: ServiceItem, settings: AppSettings, narrow: Boolean, onChange: () -> Unit) {
     val zone = java.time.ZoneId.systemDefault()
     val today = LocalDate.now()
     val rec = settings.serviceRecord(item)
@@ -416,19 +420,21 @@ private fun LastDoneEditor(item: ServiceItem, settings: AppSettings, onChange: (
         FocusTile(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(date.format(DATE), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
-                Text("Calendario ›", style = MaterialTheme.typography.labelMedium, color = Cockpit.BlueLight, maxLines = 1, softWrap = false)
+                // A dos columnas no cabe la palabra: la fecha perdía el año.
+                Text(if (narrow) "›" else "Calendario ›", style = MaterialTheme.typography.labelMedium, color = Cockpit.BlueLight, maxLines = 1, softWrap = false)
             }
         }
         MiniStep("−1.000", compact = true) { save(k = (km ?: 0) - 1_000) }
         MiniStep("+1.000", compact = true) { save(k = (km ?: 0) + 1_000) }
     }
-    if (picking) ScaledDialog({ picking = false }, scale = 2f) {
+    // En pantallas bajas (1920x720) a 2 no cabía: «Hoy» salía aplastado, y peor en meses de 6 semanas.
+    if (picking) ScaledDialog({ picking = false }, scale = if (com.cockpitf30.ui.theme.DesignCanvas.heightDp < 860f) 1.6f else 2f) {
         CalendarContent(date, today) { d -> save(d); picking = false }
     }
 }
 
 /**
- * Calendario mensual compacto (cabe en los 480 dp de alto de la radio): flechas de año y de mes,
+ * Calendario mensual compacto (a escala 1,6 cabe en los 720 dp de alto, también con 6 semanas): flechas de año y de mes,
  * los días en rejilla de lunes a domingo; los días futuros no se pueden elegir.
  */
 @Composable
@@ -436,7 +442,7 @@ internal fun CalendarContent(selected: LocalDate, today: LocalDate, onPick: (Loc
     var month by remember { mutableStateOf(java.time.YearMonth.from(selected)) }
     val cell = 46.dp
     Column(
-        Modifier.background(Cockpit.SurfaceHigh, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 14.dp),
+        Modifier.background(Cockpit.SurfaceHigh, RoundedCornerShape(20.dp)).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.width(cell * 7), verticalAlignment = Alignment.CenterVertically) {

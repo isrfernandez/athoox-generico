@@ -42,7 +42,7 @@ data class Trip(
     val distanceKm: Double get() = distanceM / 1000.0
 
     /**
-     * Velocidad media sobre la duración total, como el ordenador de a bordo de BMW. Nunca puede
+     * Velocidad media sobre la duración total, como el ordenador de a bordo. Nunca puede
      * pasar de la máxima; si aun así sale disparatada (viajes guardados antes de filtrar los saltos
      * del GPS) no se muestra.
      */
@@ -132,6 +132,8 @@ data class TripInput(
     val gpsMeters: Double = 0.0,
     val fuelLevel: Float? = null,
     val carConsumption: Float? = null,
+    /** Velocidad medida por el GPS, sin estimar: la máxima sale de aquí si la hay. */
+    val measuredKmh: Int? = null,
 )
 
 /** Cálculo puro del viaje, sin Android, para poder probarlo. */
@@ -144,7 +146,7 @@ object TripMath {
     const val FIRST_SAMPLE_MS = 15_000L
     const val MAX_SAMPLES = 240
     const val MIN_KM_FOR_FUEL = 15.0
-    /** Velocidad que un F30 no supera: tope para lo que se deduce del GPS. */
+    /** Tope para lo que se deduce del GPS. */
     const val MAX_KMH = 260
 
     fun isMoving(input: TripInput) = (input.speedKmh ?: 0) >= MOVING_KMH || (input.speedKmh == null && input.gpsMeters > 3.0)
@@ -176,7 +178,7 @@ object TripMath {
             lastMoveMillis = if (moving) input.now else trip.lastMoveMillis,
             distanceM = trip.distanceM + meters,
             movingMillis = trip.movingMillis + if (moving) dt else 0,
-            maxSpeedKmh = maxOf(trip.maxSpeedKmh, shownSpeed),
+            maxSpeedKmh = maxOf(trip.maxSpeedKmh, input.measuredKmh ?: shownSpeed),
             fuelStart = trip.fuelStart ?: input.fuelLevel,
             fuelNow = input.fuelLevel ?: trip.fuelNow,
             carConsumption = input.carConsumption ?: trip.carConsumption,

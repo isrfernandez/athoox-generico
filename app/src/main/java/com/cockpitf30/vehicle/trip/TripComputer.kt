@@ -199,7 +199,8 @@ object TripComputer {
         val gps = gpsReading()
         // Sin velocidad de la fuente, la del propio GPS; si tampoco la da, la distancia entre posiciones.
         val speed = vs.speedKmh ?: gps.speedKmh
-        val input = TripInput(now, speed, if (speed == null) gps.meters else 0.0, vs.fuelLevel, vs.avgConsumption)
+        val input = TripInput(now, speed, if (speed == null) gps.meters else 0.0, vs.fuelLevel, vs.avgConsumption,
+            measuredKmh = if (vs.speedKmh == null) null else com.cockpitf30.vehicle.source.GpsSpeed.measuredKmh?.roundToInt())
         val s = _state.value
         val cur = s.current
         val here = RouteTracker.state.value.let { r -> r.position?.takeIf { r.live || demo } }
@@ -290,7 +291,7 @@ object TripComputer {
         if (odoPendingM > 0) settings.odometerM?.let { settings.odometerM = it + odoPendingM.toLong(); odoPendingM -= odoPendingM.toLong() }
     }
 
-    /** Viajes de ejemplo para el modo Demo: uno en curso desde hace 47 min y otro de ayer. */
+    /** Viajes de ejemplo para el modo Demo, sin consumo (el GPS no lo sabe): uno en curso desde hace 47 min y otro de ayer. */
     private fun demoTrips(now: Long): TripsState {
         fun samples(n: Int, seed: Double) = List(n) { i ->
             (68 + 40 * sin(i / 9.0 + seed) + 12 * sin(i / 4.1 + seed * 2)).roundToInt().coerceIn(0, 150)
@@ -299,14 +300,13 @@ object TripComputer {
         val current = Trip(
             startMillis = curStart, lastMillis = now, lastMoveMillis = now,
             distanceM = 41_300.0, movingMillis = 41 * 60_000L, maxSpeedKmh = 128,
-            fuelStart = 0.66f, fuelNow = 0.62f, carConsumption = 6.8f,
             speedSamples = samples(47 * 4, 0.0), sampleMs = 15_000L,
         )
         val lastStart = now - 26 * 3_600_000L
         val last = Trip(
             startMillis = lastStart, lastMillis = lastStart + 39 * 60_000L, lastMoveMillis = lastStart + 39 * 60_000L,
             finished = true, distanceM = 32_600.0, movingMillis = 33 * 60_000L, maxSpeedKmh = 112,
-            carConsumption = 6.4f, speedSamples = samples(39 * 4, 1.7), sampleMs = 15_000L,
+            speedSamples = samples(39 * 4, 1.7), sampleMs = 15_000L,
         )
         // Una semana de ejemplo: ida y vuelta al trabajo y algo más largo el fin de semana.
         val zone = java.time.ZoneId.systemDefault()
@@ -315,10 +315,10 @@ object TripComputer {
             val d = today.minusDays(back.toLong())
             val weekend = d.dayOfWeek.value >= 6
             val base = d.atTime(8, 10).atZone(zone).toInstant().toEpochMilli()
-            if (weekend) listOf(TripRecord(base + 3 * 3_600_000L, base + 4 * 3_600_000L + 600_000L, 86.0 + back, 62 * 60_000L, 5.9f, 78 + back % 9, 131))
+            if (weekend) listOf(TripRecord(base + 3 * 3_600_000L, base + 4 * 3_600_000L + 600_000L, 86.0 + back, 62 * 60_000L, null, 78 + back % 9, 131))
             else listOf(
-                TripRecord(base, base + 26 * 60_000L, 18.4, 22 * 60_000L, 5.4f, 84 - back % 7, 102),
-                TripRecord(base + 9 * 3_600_000L, base + 9 * 3_600_000L + 31 * 60_000L, 18.9, 24 * 60_000L, 5.8f, 72 + back % 11, 98),
+                TripRecord(base, base + 26 * 60_000L, 18.4, 22 * 60_000L, null, 84 - back % 7, 102),
+                TripRecord(base + 9 * 3_600_000L, base + 9 * 3_600_000L + 31 * 60_000L, 18.9, 24 * 60_000L, null, 72 + back % 11, 98),
             )
         } + TripRecord.from(last, _state.value.tankLiters)
         return TripsState(current, last, _state.value.tankLiters, demo = true, history = history)

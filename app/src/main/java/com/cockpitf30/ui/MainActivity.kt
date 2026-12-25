@@ -381,8 +381,7 @@ private fun CockpitRoot(navActions: SharedFlow<NavAction>) {
             val pos = RouteTracker.state.value.position?.takeIf { RouteTracker.state.value.live }
             val here = pos ?: WeatherRepository.lastKnownLocation(ctx)?.let { com.cockpitf30.nav.GeoPoint(it.latitude, it.longitude) }
             com.cockpitf30.ui.theme.NightDetector.update(
-                null, com.cockpitf30.vehicle.telemetry.Telemetry.state.value.lux, here?.lat, here?.lon,
-                useHeadlights = com.cockpitf30.ui.theme.DriveModes.nightWithHeadlights,
+                com.cockpitf30.vehicle.telemetry.Telemetry.state.value.lux, here?.lat, here?.lon,
             )
             delay(5000)
         }

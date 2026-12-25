@@ -23,7 +23,7 @@ object DriveLines {
 
     fun descent(l: RoadLoad, humor: Int, random: Random = Random.Default): String {
         val s = (-l.slopePct).roundToInt()
-        val plain = "Bajada del $s por ciento. Si sueltas el acelerador con la marcha metida, el diésel corta la inyección y no gasta nada."
+        val plain = "Bajada del $s por ciento. Si sueltas el acelerador con la marcha metida, el motor corta la inyección y no gasta nada."
         return spice(plain, humor, random,
             "Cuesta abajo y gratis: mis dos cosas favoritas.",
             "Deja que el motor retenga y ahorra frenos.",
@@ -86,7 +86,7 @@ object DriveLines {
         val len = ((g.lengthM / 100f).roundToInt() * 100).coerceAtLeast(300)
         val plain = if (g.pct < 0) "Bajada pronunciada del $p por ciento en $inM metros, durante unos $len metros. Usa el freno motor."
         else "Subida fuerte del $p por ciento en $inM metros, durante unos $len metros. Quizá toque reducir una marcha."
-        return spice(plain, humor / 3, random, "La gravedad avisa.", "Nada que el diésel no pueda con su par.")
+        return spice(plain, humor / 3, random, "La gravedad avisa.", "Nada que tu motor no pueda con paciencia.")
     }
 
     // ── Ritmo de viaje ──────────────────────────────────────────────────

@@ -159,7 +159,7 @@ data class TripScore(val score: Int, val tip: String, val smooth: Int, val idle:
 companion object {
     /** Por debajo de esta distancia no se puntúa (no hay datos para juzgar). */
     const val MIN_KM = 1.0
-    /** Consumo de referencia de un 320d en conducción tranquila, l/100 km. */
+    /** Consumo de referencia en conducción tranquila, l/100 km. */
     const val REF_L_100 = 5.0
 
     /**
@@ -186,7 +186,7 @@ companion object {
             0 -> "Anticipa más: acelerones y frenadas suben el consumo."
             1 -> "Mucho tiempo parado durante el viaje."
             2 -> "Mucho rato por encima de 120: a 130 gasta un 20 % más."
-            else -> "Consumo alto: cambia antes de marcha y mantén el ritmo."
+            else -> "Consumo alto: acelera con suavidad y mantén el ritmo."
         }
         return TripScore(score, tip, smooth, idle, speed, fuel)
     }

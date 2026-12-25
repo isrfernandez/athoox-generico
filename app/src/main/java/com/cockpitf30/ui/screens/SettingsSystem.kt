@@ -47,7 +47,7 @@ internal fun SystemSettings(onOpen: (Screen) -> Unit) {
             val f = KnobFunction.entries[it]
             IDriveInput.startLearning(if (learning == f) null else f)
         }
-        if (learned.isEmpty()) Hint("Sin botones aprendidos: se usan la ruleta y las flechas estándar.")
+        if (learned.isEmpty()) Hint("Sin botones aprendidos: se usan las flechas estándar.")
         else {
             learned.forEach { (from, to) -> Hint("${KeyEvent.keyCodeToString(from)} → ${KnobFunction.ofKeyCode(to)?.label ?: KeyEvent.keyCodeToString(to)}") }
             ActionRow("Borrar botones aprendidos", null, "Borrar") {

@@ -119,7 +119,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Botón de voz del volante: el servicio del coche nos manda este aviso (ajuste data.set.voice_app). -->
+        <!-- Botón de voz del volante: aviso propio, para las radios que dejan asignar una acción a una tecla. -->
         <receiver
             android:name=".assistant.VoiceButtonReceiver"
             android:exported="true">
@@ -161,7 +161,7 @@
             android:foregroundServiceType="specialUse|microphone|location">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Lectura continua del CAN bus del vehículo" />
+                android:value="Velocidad por GPS, avisos en ruta y asistente de voz mientras se conduce" />
         </service>
 
         <!-- Indicaciones de Google Maps (siguiente giro) leídas de su notificación de navegación. -->

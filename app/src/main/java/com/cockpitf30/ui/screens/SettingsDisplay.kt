@@ -36,16 +36,9 @@ internal fun DisplaySettings() {
         ChoiceRow(
             "Night automático",
             "Con Normal elegido, pasa a Night cuando oscurece. Ahora: ${NightDetector.reason}",
-            listOf("No", "Al anochecer", "Anochecer y faros"),
-            when {
-                !DriveModes.autoNight -> 0
-                DriveModes.nightWithHeadlights -> 2
-                else -> 1
-            },
-        ) {
-            DriveModes.setAutoNight(ctx, it > 0)
-            if (it > 0) DriveModes.setNightWithHeadlights(ctx, it == 2)
-        }
+            listOf("No", "Sí"),
+            if (DriveModes.autoNight) 1 else 0,
+        ) { DriveModes.setAutoNight(ctx, it > 0) }
     }
     SettingGroup("Legibilidad") {
         ChoiceRow(

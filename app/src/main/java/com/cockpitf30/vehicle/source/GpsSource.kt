@@ -21,12 +21,15 @@ object GpsSpeed {
     /** m/s². */
     @Volatile var accel: Float? = null
         private set
+    /** Última velocidad medida, sin estimar entre medidas: para los máximos. */
+    @Volatile var measuredKmh: Float? = null
+        private set
     @Volatile var imuTrusted = false
         private set
 
     private fun now() = SystemClock.elapsedRealtime() / 1000.0
 
-    @Synchronized internal fun fix(atMs: Long, kmh: Float) = fusion.fix(atMs / 1000.0, kmh / 3.6f)
+    @Synchronized internal fun fix(atMs: Long, kmh: Float) { measuredKmh = kmh; fusion.fix(atMs / 1000.0, kmh / 3.6f) }
     @Synchronized fun imu(a: Float) { if (running) fusion.accel(now(), a) }
     @Synchronized internal fun tick(): Float? {
         val t = now()
@@ -37,7 +40,7 @@ object GpsSpeed {
     }
     /** La última velocidad buena, para seguir la posición a ciegas (túnel). */
     @Synchronized fun lastKnownKmh(maxAgeS: Double = 90.0): Float? = if (!running) null else fusion.lastKnown(now(), maxAgeS)?.times(3.6f)
-    internal fun clear() { running = false; kmh = null; accel = null }
+    internal fun clear() { running = false; kmh = null; accel = null; measuredKmh = null }
 }
 
 /**

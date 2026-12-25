@@ -1,6 +1,6 @@
 ---
 name: Athoox
-description: Cuadro y lanzador para la ZQ9109 de un BMW F30, con aire de Live Cockpit en metal y cristal.
+description: Cuadro y lanzador para la radio Android de cualquier coche, en metal y cristal.
 colors:
   graphite-night: "#0B0C10"
   graphite-surface: "#121212"
@@ -151,9 +151,9 @@ components:
 
 **Creative North Star: "El cuadro de metal y cristal"**
 
-Athoox es el cuadro de instrumentos y el lanzador de una radio Android de 12,3" (1920×720) en un BMW F30. Se lee de reojo, conduciendo, a 60–80 cm, con sol directo o de noche, y se maneja con la ruleta del iDrive tanto como con el dedo. La referencia es el BMW Live Cockpit: fondo grafito casi negro, cifras grandes y finas, barras de velocidad y revoluciones en metal pulido que cambian de tono con el valor, y paneles de cristal ahumado con un filo de luz arriba. La marca vive en el material (metal, cristal, luz) y en la precisión de las cifras, no en adornos.
+Athoox es el cuadro de instrumentos y el lanzador de la radio Android de cualquier coche, sea cual sea su proporción. Se lee de reojo, conduciendo, a 60–80 cm, con sol directo o de noche, y se maneja sobre todo con el dedo y la voz, también con mando o botones. Fondo grafito casi negro, cifras grandes y finas, barras de velocidad y potencia estimada en metal pulido que cambian de tono con el valor, y paneles de cristal ahumado con un filo de luz arriba. La marca vive en el material (metal, cristal, luz) y en la precisión de las cifras, no en adornos.
 
-La densidad es alta pero ordenada: una pantalla horizontal muy ancha y baja, con la barra lateral de seis placas ilustradas a la izquierda y el contenido en paneles. Todo está dibujado en un lienzo fijo de 1920×720 dp que se escala entero a la pantalla real (`DesignScale`); el tamaño de letra del usuario multiplica solo los textos.
+La densidad es alta pero ordenada: una pantalla horizontal, con la barra lateral de seis placas ilustradas a la izquierda y el contenido en paneles. Todo está dibujado en un lienzo de al menos 1920×720 dp que toma la proporción de la pantalla (`DesignCanvas`) y se escala entero (`DesignScale`); el tamaño de letra del usuario multiplica solo los textos.
 
 La paleta cambia con el modo de conducción (Normal azul, Sport rojo con titanio, Night ámbar con bronce) y con el modo diurno (fondos claros y paneles blancos opacos para leer al sol). Los colores de estado (verde OK, ámbar pronto, rojo vencido o alerta) no cambian nunca.
 
@@ -162,14 +162,14 @@ La paleta cambia con el modo de conducción (Normal azul, Sport rojo con titanio
 - Cifras en Saira con dígitos tabulares; textos en Inter.
 - Metal pulido (acero, cobre, rojo) en las barras del cuadro, con color por valor.
 - Paneles de cristal ahumado con borde biselado y filo de luz.
-- Foco visible y grande para manejar con la ruleta del iDrive.
+- Foco visible y grande para manejar con mando o botones.
 
 ## Colors
 
 Grafito casi negro con un único acento por modo y metales cálidos y fríos como segunda voz.
 
 ### Primary
-- **Azul iDrive** (idrive-blue / idrive-blue-light): acento del modo Normal. Foco, selección, iconos activos, la línea de las barras de título y el degradado del fondo. En modo diurno pasa a azul profundo (day-blue) para contrastar sobre blanco.
+- **Azul Athoox** (idrive-blue / idrive-blue-light): acento del modo Normal. Foco, selección, iconos activos, la línea de las barras de título y el degradado del fondo. En modo diurno pasa a azul profundo (day-blue) para contrastar sobre blanco.
 - **Hielo de foco** (focus-ice): borde y halo del elemento que tiene el foco de la ruleta. Solo para foco.
 
 ### Secondary
@@ -202,7 +202,7 @@ Grafito casi negro con un único acento por modo y metales cálidos y fríos com
 **Character:** Saira da el aire de cuadro digital a todas las cifras, siempre con `tnum` para que no bailen al cambiar. Inter, más neutra, lleva títulos, rótulos y textos.
 
 ### Hierarchy
-- **Display** (Saira Light 300, 96 / 64 / 44 sp, `tnum`): cifras grandes del cuadro (velocidad, marcha) y de las tarjetas.
+- **Display** (Saira Light 300, 96 / 64 / 44 sp, `tnum`): cifras grandes del cuadro (velocidad, potencia estimada) y de las tarjetas.
 - **Headline** (Inter SemiBold 600, 26 sp): valor principal de una tarjeta o panel.
 - **Title** (Inter Bold 700, 24 sp / SemiBold 600, 20 sp): título de pantalla y de panel, botones.
 - **Body** (Inter Regular 400, 18 / 17 sp): textos y descripciones de ajustes.
@@ -210,7 +210,7 @@ Grafito casi negro con un único acento por modo y metales cálidos y fríos com
 - **Numeric** (`numeric(size, weight)`, Saira con `tnum`): cualquier cifra suelta fuera de los estilos display.
 
 ### Named Rules
-**The Digits Are Saira Rule.** Toda cifra que cambia en vivo (velocidad, rpm, km, litros, hora, porcentajes) va en Saira con `tnum`. Inter nunca muestra datos que se actualizan.
+**The Digits Are Saira Rule.** Toda cifra que cambia en vivo (velocidad, potencia, km, litros, hora, porcentajes) va en Saira con `tnum`. Inter nunca muestra datos que se actualizan.
 
 **The Defined Roles Rule.** Todo rol de Material que se use tiene que estar definido en `Theme.kt` con Inter o Saira. Un rol sin definir cae en Roboto con los tamaños por defecto de Material (11–14 sp). Desde la v1.0.36 están definidos también headlineLarge/Medium (32/28 sp), titleSmall (17 sp), bodySmall y labelSmall (15 sp).
 
@@ -218,13 +218,13 @@ Grafito casi negro con un único acento por modo y metales cálidos y fríos com
 
 ## Layout
 
-Lienzo fijo de 1920×720 dp, escalado entero a la pantalla con bandas del color de fondo si la proporción no es 8:3. Barra lateral de 132 dp con seis placas de 110 dp; el resto es contenido.
+Lienzo de al menos 1920×720 dp con la proporción de la pantalla, sin bandas: lo que sobre se da a la interfaz (el cuadro crece y las listas enseñan más). Solo quedan bandas por debajo de 3:2. Barra lateral de 132 dp con seis placas de 110 dp; el resto es contenido.
 
-- **Inicio:** cuadro de 540 dp de alto arriba (barras metálicas a los lados, centro con vista Athoox, coche, mapa o telemetría) y una fila de tarjetas de 160 dp debajo, con desplazamiento horizontal.
+- **Inicio:** cuadro de 540 dp de alto (o más, si la pantalla es menos alargada) arriba (barras metálicas a los lados, centro con vista Athoox, coche, mapa o telemetría) y una fila de tarjetas de 160 dp debajo, con desplazamiento horizontal.
 - **Pantallas de detalle:** cabecera de 40–50 dp (rótulo de pantalla a la izquierda, estado y hora a la derecha) y paneles en rejilla sin desplazamiento vertical siempre que quepan. Patrón maestro-detalle (lista a la izquierda, panel a la derecha) en Ajustes y Conexiones.
 - **Ritmo:** los rellenos más usados son 16, 18 y 20 dp; 24 dp entre secciones; 12 dp entre paneles vecinos.
 
-**The No Scroll Rule.** Una pantalla de uso durante la marcha cabe sin desplazamiento vertical en 720 dp. Si no cabe, se compacta o se divide (como Mantenimiento en 3+2 tarjetas), no se desplaza.
+**The No Scroll Rule.** Una pantalla de uso durante la marcha cabe sin desplazamiento vertical en 720 dp de alto. Si no cabe, se compacta o se divide (como Mantenimiento en 3+2 tarjetas), no se desplaza.
 
 ## Elevation & Depth
 
@@ -264,20 +264,22 @@ Esquinas suaves y consistentes por tamaño: 12 dp en botones y teselas, 14 dp en
 - **Style:** tarjetas de 160 dp con arte de fondo propio (`CardArt`), rótulo en mayúsculas arriba, valor en headline y subtítulo tenue abajo. Se reordenan con pulsación larga.
 
 ### Cluster (signature)
-- **Style:** dos barras en cuña de metal pulido (velocidad a la izquierda, rpm a la derecha) con color por valor: acero, cobre y rojo. Marcas y números en metal que cambia de tono por tramos, no en cada fotograma. Centro con páginas (Athoox, coche, mapa, telemetría) e indicador de página abajo. Cuando habla el asistente, un brillo central con rayos de energía sigue al nivel de voz.
+- **Style:** dos barras en cuña de metal pulido (velocidad a la izquierda, potencia estimada a la derecha, siempre rotulada como estimación) con color por valor: acero, cobre y rojo. Marcas y números en metal que cambia de tono por tramos, no en cada fotograma. Centro con páginas (Athoox, coche, mapa, telemetría) e indicador de página abajo. Cuando habla el asistente, un brillo central con rayos de energía sigue al nivel de voz.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** usar `Cockpit.*` para todo color de pantalla, para que funcione en los tres modos y en el diurno.
 - **Do** poner las cifras en Saira con `tnum` (`numeric()` o los estilos display).
+- **Do** probar cada pantalla a 1920×720, 1280×720, 1024×600 y 2000×1200.
 - **Do** probar cada pantalla en oscuro y en diurno, y con letra Grande (1,15) y Muy grande (1,3).
 - **Do** dar a cada control un foco visible y alcanzable con la ruleta (`FocusTile`).
 - **Do** mantener las pantallas de uso en marcha sin desplazamiento vertical.
 
 ### Don't:
-- **Don't** usar shaders ni efectos de GPU pesados: la radio es un Helio P22 con PowerVR GE8320 y Android 10 (sin `RuntimeShader`). Brillos con degradados cacheados (`drawWithCache`), no con desenfoques.
+- **Don't** usar shaders ni efectos de GPU pesados: muchas radios llevan una GPU floja (la de referencia, un Helio P22 con PowerVR GE8320) y Android 8–10 (sin `RuntimeShader`). Brillos con degradados cacheados (`drawWithCache`), no con desenfoques.
 - **Don't** poner texto directamente sobre la foto de fondo sin veladura.
-- **Don't** usar BMW Type Next ni logotipos de BMW.
+- **Don't** usar logotipos ni tipografías de ninguna marca de coches.
+- **Don't** enseñar la potencia sin decir que es estimada.
 - **Don't** usar roles de tipografía que `Theme.kt` no define; si hace falta uno nuevo, se define primero allí.
 - **Don't** usar el acento del modo para estados; los estados tienen sus colores fijos.

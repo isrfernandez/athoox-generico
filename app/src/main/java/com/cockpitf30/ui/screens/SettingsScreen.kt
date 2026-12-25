@@ -52,7 +52,7 @@ enum class SettingsSection(val title: String, val hint: String) {
     DISPLAY("Pantalla e iluminación", "Modo diurno, tamaño de letra, Night y luz ambiente"),
     ASSISTANT("Asistente de voz", "«Hola Athoox», voz y personalidad"),
     USERS("Usuarios", "Conductores, sus preferencias y borrar"),
-    DRIVING("Conducción", "Copiloto, briefing, resumen y cambio"),
+    DRIVING("Conducción", "Tu coche, copiloto, briefing y resumen"),
     ALERTS("Avisos en ruta", "Radares, peligros, descanso, turismo, comer y dormir"),
     RADIO("Radio", "Fuente, volumen y atenuación"),
     MAPS("Junto a Google Maps", "Mini cockpit, voz e indicaciones"),

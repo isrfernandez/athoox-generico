@@ -3,6 +3,7 @@ package com.cockpitf30.vehicle.telemetry
 import com.cockpitf30.ui.theme.NightDetector
 import com.cockpitf30.vehicle.telemetry.TelemetryMath.V3
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,5 +63,19 @@ class TelemetryMathTest {
         // 9 de noviembre en Madrid: el sol se pone hacia las 18:05.
         val dusk = ZonedDateTime.of(2026, 11, 9, 18, 5, 0, 0, ZoneId.of("Europe/Madrid"))
         assertEquals(0.0, NightDetector.sunElevation(40.4, -3.7, dusk), 1.5)
+    }
+
+    @Test
+    fun altitudeJumpIsNotAClimb() {
+        // Una cuesta del 15 % a 130 km/h, con el mismo filtro que la telemetría.
+        var smooth = 600f
+        var real = 600f
+        repeat(600) {
+            real += 130 / 3.6f * 0.15f * 0.1f
+            assertFalse(TelemetryMath.isAltitudeJump(smooth, real))
+            smooth += (real - smooth) * 0.08f
+        }
+        // Primera posición buena: de 0 a 650 m.
+        assertTrue(TelemetryMath.isAltitudeJump(0f, 650f))
     }
 }
